@@ -324,8 +324,8 @@ def calibration(conn):
     units, low, high, divergence = estimate(sample, frozen)
     reviews = int(sample["total_reviews"].iloc[0])
     ln_tree = frozen["tree"].predict(build_inputs(sample, frozen["tag_list"]))[0]
-    gamma0, beta, c = frozen["a_calibration"]
-    ln_a = gamma0 + beta * ln_tree + c * np.log(max(sample["game_age_years"].iloc[0], MIN_AGE_YEARS))
+    alpha, beta, gamma = frozen["a_calibration"]
+    ln_a = alpha * ln_tree + beta * np.log(max(sample["game_age_years"].iloc[0], MIN_AGE_YEARS)) + gamma
     line_a, line_b = frozen["b_line"]
     ln_b = (np.log(sample["charts_total_hours"].iloc[0]) - (line_a + line_b * np.log(sample["playtime_median_hrs"].iloc[0]))
             - np.log(reviews) + frozen["b_shift"])
