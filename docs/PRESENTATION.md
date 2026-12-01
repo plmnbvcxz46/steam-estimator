@@ -1,6 +1,6 @@
 # 讲解思路
 
-本文是做 PPT、视频和答辩讲稿时用的底稿：按“提出问题 → 看图 → 得出结论 → 引出下一个问题”的顺序，一层层讲清项目的思路。设计细节见 [DEVELOPMENT.md](DEVELOPMENT.md)，决策过程见 [devlog.md](devlog.md)，公式推导见 [DERIVATIONS.md](DERIVATIONS.md)。
+本文是做讲解视频和答辩讲稿时用的底稿：按“提出问题 → 看图 → 得出结论 → 引出下一个问题”的顺序，一层层讲清项目的思路。设计细节见 [DEVELOPMENT.md](DEVELOPMENT.md)，决策过程见 [devlog.md](devlog.md)，公式推导见 [DERIVATIONS.md](DERIVATIONS.md)。
 
 > 图表数据状态：第 2 节和 4.1 节的两张图读样本表的训练行，第 2 节和 4.1 节的数字已按样本表重算；第 8 到 12 节的图读五折交叉验证和留一法的结果表。各图的文件和生成命令见文末“图表清单”。
 

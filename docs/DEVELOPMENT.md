@@ -113,7 +113,6 @@ data/
 figures/                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
                          #   例外：model_comparison.png 由临时脚本画出，没有对应的 viz 脚本
 slides/                  # 答辩材料
-  build_deck.js          #   生成 PPT：node slides/build_deck.js → steamguess.pptx（入 git）
   video/                 #   讲解视频，做法见 video/storyboard.md
     export_data.py  voice.py  render.mjs   # 取数、合成配音、逐帧录制并混音
     film.html  film.js  motion.js  part1.js … part7.js  sfx.js   # 画面、时间轴、动效、七段画面、音效表
