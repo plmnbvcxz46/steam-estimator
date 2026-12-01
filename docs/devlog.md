@@ -474,3 +474,4 @@
 - 删除 PPT（`slides/build_deck.js`、`slides/steamguess.pptx`）：答辩不再用 PPT；生成脚本还依赖本机 `~/.claude/skills` 里的主题脚本，换机器跑不了。
 - 讲解视频从 `slides/video/` 提到顶层 `video/`，按用途分子目录：`engine/`（动效、时间轴、音效表）、`scenes/`（七段画面，`part1.js`…`part7.js` 按内容改名为 `1_k_unstable.js`…`7_overview.js`）、`tools/`（取数、配音、录制）。`slides/` 删空。只挪文件、改路径，画面代码不变；截了一帧核对页面、字体和分镜都能加载。
 - 测试按被测模块分到 `tests/crawler/`、`tests/pipeline/`、`tests/analysis/`、`tests/viz/`；接口返回样本只有采集的测试用，跟着放进 `tests/crawler/fixtures/`。测试代码不变，107 个全过。
+- 数据流图 `dataflow.html` 从 `figures/` 移到 `docs/`：它是手画的交互页，不是脚本生成的图，`figures/` 只留生成的图。

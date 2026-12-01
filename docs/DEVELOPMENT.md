@@ -110,7 +110,7 @@ tests/                   # 单元测试，按被测模块分 crawler/ pipeline/ 
 data/
   source/                #   原始 CSV（Ars 原件、手填真值表），入 git
   steam.db  models/  logs/   # 数据库、冻结的模型、日志，不入 git（除 raw_* 外可重建）
-figures/                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
+figures/                 # 生成的图，入 git；改了画图或分析代码就重画，和代码一起提交
                          #   例外：model_comparison.png 由临时脚本画出，没有对应的 viz 脚本
 video/                   # 讲解视频，目录和做法见 video/storyboard.md 的“制作要点”
   storyboard.md  film.html   # 分镜和旁白；画面页
@@ -119,7 +119,7 @@ video/                   # 讲解视频，目录和做法见 video/storyboard.md
   tools/                 #   export_data.py 取数 → voice.py 合成配音 → render.mjs 录制并混音
   sfx/                   #   音效文件；来源和许可见 sfx/SOURCE.md，Pixabay 的三个不入 git
   build/                 #   数据、字体、配音、分镜视频和成片，不入 git
-docs/                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）
+docs/                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）、数据流图（dataflow.html，手画的交互页）
 ```
 
 技术栈：Python 3.11+、`requests`、`pandas`、`numpy`、`scipy`、`scikit-learn`、`joblib`、SQLite、`matplotlib`。
