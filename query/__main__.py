@@ -50,11 +50,11 @@ def estimate(sample, frozen):
     """
     reviews = sample["total_reviews"].iloc[0]
 
-    # 信号 A：树的估计，再按冻结的 γ0、β、c 校准。年龄不足 30 天按 30 天算，和校准时一样
+    # 信号 A：树的估计，再按冻结的 α、β、γ 校准。年龄不足 30 天按 30 天算，和校准时一样
     ln_tree = frozen["tree"].predict(build_inputs(sample, frozen["tag_list"]))[0]
     ln_age = np.log(max(sample["game_age_years"].iloc[0], MIN_AGE_YEARS))
-    gamma0, beta, c = frozen["a_calibration"]
-    signal_a = gamma0 + beta * ln_tree + c * ln_age
+    alpha, beta, gamma = frozen["a_calibration"]
+    signal_a = alpha * ln_tree + beta * ln_age + gamma
 
     # 信号 B：总小时 ÷ 人均小时 ÷ 评测数，再加冻结的平移量。没有总小时或人均时长就没有 B
     hours = sample["charts_total_hours"].iloc[0]

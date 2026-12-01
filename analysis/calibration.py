@@ -3,10 +3,10 @@
 模型是在训练集（2018 年）上学的；校准集是近年公布了真实销量的一百多款游戏。做三件事：
 1. 用训练集得到两路“校准前”的估计：树模型给每款出 ln k（信号 A），
    在线人数那一路用训练集拟合的 a、b 出 ln k（信号 B，只有能算总小时的游戏有）；
-2. 在校准集上对正：A 拟合 真值 = γ0 + β × 树的估计 + c × ln 游戏年龄；B 只整体平移（加上平均偏差）；
+2. 在校准集上对正：A 拟合 真值 = α × 树的估计 + β × ln 游戏年龄 + γ；B 只整体平移（加上平均偏差）；
 3. 融合：有 B 的游戏按评测数分档加权，各档 A 的占比沿用训练集五折的误差；没有 B 的取 A。
 
-第 2 步用留一法评估：每次拿出一款，用其余游戏定 γ0、β、c 和 B 的平移量，再估这一款，
+第 2 步用留一法评估：每次拿出一款，用其余游戏定 α、β、γ 和 B 的平移量，再估这一款，
 这一款的答案没参与。
 
 校准里为什么还要一项年龄：树模型的输入里已经有游戏年龄，但它学的是 2018 年的规律（越老倍数越高，
@@ -119,9 +119,9 @@ def train_a_shares(conn, train):
 
 
 def fit_a_calibration(ln_tree, ln_age, true_ln_k):
-    """最小二乘拟合信号 A 的校准公式 真值 = γ0 + β × 树的估计 + c × ln 游戏年龄，返回 (γ0, β, c)。"""
-    # 三列：全是 1 的一列对应截距 γ0，后两列对应 β 和 c
-    columns = np.column_stack([np.ones(len(ln_tree)), ln_tree, ln_age])
+    """最小二乘拟合信号 A 的校准公式 真值 = α × 树的估计 + β × ln 游戏年龄 + γ，返回 (α, β, γ)。"""
+    # 三列：前两列对应 α 和 β，最后一列全是 1，对应截距 γ
+    columns = np.column_stack([ln_tree, ln_age, np.ones(len(ln_tree))])
     coefficients, *_ = np.linalg.lstsq(columns, true_ln_k, rcond=None)
     return coefficients
 
@@ -139,9 +139,9 @@ def calibrate_loo(true_ln_k, ln_tree, ln_age, ln_b, a_share):
     for i in range(n):
         others = np.arange(n) != i
 
-        # A：用其余游戏拟合 γ0、β、c，再套到这一款上
-        gamma0, beta, c = fit_a_calibration(ln_tree[others], ln_age[others], true_ln_k[others])
-        signal_a[i] = gamma0 + beta * ln_tree[i] + c * ln_age[i]
+        # A：用其余游戏拟合 α、β、γ，再套到这一款上
+        alpha, beta, gamma = fit_a_calibration(ln_tree[others], ln_age[others], true_ln_k[others])
+        signal_a[i] = alpha * ln_tree[i] + beta * ln_age[i] + gamma
 
         # B：加上其余游戏里 B 的平均偏差（真值 − B）
         if has_b[i]:
@@ -229,7 +229,7 @@ def main():
         conn.close()
 
     # 最终用的系数：用全部校准游戏拟合（留一法只用来评估）
-    gamma0, beta, c = fit_a_calibration(ln_tree, ln_age, true_ln_k)
+    alpha, beta, gamma = fit_a_calibration(ln_tree, ln_age, true_ln_k)
     b_shift = np.mean(true_ln_k[has_b] - ln_b[has_b])
     ratios = interval_ratios(true_ln_k, fused, has_b)
 
@@ -238,7 +238,7 @@ def main():
     frozen = {
         "tree": model,
         "tag_list": tag_list,
-        "a_calibration": (gamma0, beta, c),
+        "a_calibration": (alpha, beta, gamma),
         "b_line": b_line,
         "b_shift": b_shift,
         "a_share_by_bin": a_share_by_bin,
@@ -251,7 +251,7 @@ def main():
         f"训练集去掉校准集里也有的 {seen.sum()} 款，剩 {len(train)} 款；校准集 {n} 款，其中有 B 的 {has_b.sum()} 款"
     )
     print(
-        f"A 的校准：γ0 = {gamma0:.3f}，β = {beta:.3f}，c = {c:.3f}；B 的平移量 {b_shift:+.3f}"
+        f"A 的校准：α = {alpha:.3f}，β = {beta:.3f}，γ = {gamma:.3f}；B 的平移量 {b_shift:+.3f}"
     )
     print("全部校准游戏：")
     for variant, predicted in all_predictions.items():

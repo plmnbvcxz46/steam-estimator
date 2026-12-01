@@ -78,18 +78,47 @@ $$
 目录结构：
 
 ```
-crawler/   pipeline/   analysis/   viz/   # 四个模块；crawler、pipeline 各有总入口 python -m crawler、python -m pipeline，analysis、viz 的入口为 python -m 模块.脚本
-  crawler/sources/                       # 一个数据源一个文件：ars、gamalytic、manual_truth（三个导入真值的各有入口 python -m crawler.sources.<数据源>）、itad、review_counts、reviews、steamcharts、store_items（只有干活的函数，由总入口调用）
-  pipeline/ 现有脚本                      # games、prices、review_counts、charts、sales_truth，各有入口 python -m pipeline.<脚本>；样本表是一个包 pipeline/samples/，入口为 python -m pipeline.samples；总入口按顺序全部重建
-  viz/ 现有脚本                           # k_by_reviews、reviews_vs_players、method_comparison、tree_params、feature_importance、signal_b_fit、signal_b_comparison、fusion_comparison、fusion_by_reviews、calibration_comparison、calibration_age
-  analysis/                              # evaluation（读训练样本、分折、算误差、存成绩）、model_inputs（样本表转模型输入）、baselines（固定倍数、线性回归两个对照）、signal_a（树模型，三种方法的五折成绩）、tree_params（参数比较）、feature_importance（特征按组重要性）、signal_b（信号 B 的五折成绩，和 A 在能算 B 的游戏上比）、fusion（两路按评测数分档加权融合的五折成绩）、calibration（校准集上两路的校准、融合和留一法成绩）
-  crawler/ 其余文件                       # appids（采集名单：每一项是游戏加截止日）、请求、采集日志
-common/                                  # 各模块共用的小工具：路径、日志、时间；不含业务逻辑
-query/                                   # 单款查询入口 python -m query <appid>：记一行、采这一款、重跑清洗、用冻结的模型估算
-tests/                                   # 采集、清洗、样本表、评估、画图的单元测试
-data/                                    # steam.db、models/、logs/ 的内容不入 git（除 raw_* 外可重建）；data/source/ 的原始 CSV（Ars 原件、手填真值表）入 git
-figures/                                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
-docs/                                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）
+crawler/                 # 采集；总入口 python -m crawler
+  appids.py              #   采集名单：每一项是（游戏, 截止日）
+  http.py                #   请求：限速、重试
+  crawl_log.py           #   采集日志：哪些已有定论，续传时跳过
+  sources/               #   一个数据源一个文件
+    ars.py  gamalytic.py  manual_truth.py                  # 导入真值表，各有入口 python -m crawler.sources.<数据源>
+    itad.py  review_counts.py  reviews.py  steamcharts.py  store_items.py   # 只有干活的函数，由总入口调用
+pipeline/                # 清洗；总入口 python -m pipeline 按顺序全部重建
+  games.py  prices.py  review_counts.py  charts.py  sales_truth.py         # 各清洗一张表，各有入口 python -m pipeline.<脚本>
+  samples/               #   样本表，入口 python -m pipeline.samples
+    build.py             #     汇总：建表、选出训练/校准/查询三组的游戏、调各组特征、写入
+    store_features.py  price_features.py  review_count_features.py  charts_features.py  playtime_features.py   # 各组特征
+analysis/                # 分析；入口 python -m analysis.<脚本>
+  evaluation.py          #   读训练样本、分折、算误差、存成绩
+  model_inputs.py        #   样本表转模型输入
+  baselines.py           #   固定倍数、线性回归两个对照
+  signal_a.py            #   树模型，三种方法的五折成绩
+  tree_params.py         #   树模型参数比较
+  feature_importance.py  #   特征按组重要性
+  signal_b.py            #   信号 B 的五折成绩，和 A 在能算 B 的游戏上比
+  fusion.py              #   两路按评测数分档加权融合的五折成绩
+  calibration.py         #   校准集上两路的校准、融合和留一法成绩；全量拟合并冻结模型
+viz/                     # 画图；入口 python -m viz.<脚本>，一张图（或一组）一个脚本，输出到 figures/
+  k_by_reviews.py  reviews_vs_players.py  method_comparison.py  tree_params.py  feature_importance.py
+  signal_b_fit.py  signal_b_comparison.py  fusion_comparison.py  fusion_by_reviews.py
+  calibration_comparison.py  calibration_age.py
+query/                   # 单款查询 python -m query <appid>：记一行、采这一款、重跑清洗、用冻结的模型估算
+common/                  # 各模块共用的小工具：paths（路径）、log（日志）、clock（时间）；不含业务逻辑
+tests/                   # 采集、清洗、样本表、评估、画图的单元测试；fixtures/ 是录下来的接口返回样本
+data/
+  source/                #   原始 CSV（Ars 原件、手填真值表），入 git
+  steam.db  models/  logs/   # 数据库、冻结的模型、日志，不入 git（除 raw_* 外可重建）
+figures/                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
+                         #   例外：model_comparison.png 由临时脚本画出，没有对应的 viz 脚本
+slides/                  # 答辩材料
+  video/                 #   讲解视频，做法见 video/storyboard.md
+    export_data.py  voice.py  render.mjs   # 取数、合成配音、逐帧录制并混音
+    film.html  film.js  motion.js  part1.js … part7.js  sfx.js   # 画面、时间轴、动效、七段画面、音效表
+    sfx/                 #     音效文件；来源和许可见 sfx/SOURCE.md，Pixabay 的三个不入 git
+    build/               #     数据、字体、配音、分镜和成片，不入 git
+docs/                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）
 ```
 
 技术栈：Python 3.11+、`requests`、`pandas`、`numpy`、`scipy`、`scikit-learn`、`joblib`、SQLite、`matplotlib`。
@@ -278,6 +307,19 @@ docs/                                    # 设计（DEVELOPMENT）、推导（DE
 | 线性回归 | 210 | 0.824 | 36.3% |
 | 树模型 | 211 | 0.699 | 46.2% |
 
+另用临时脚本在同一批 9623 款样本、同一套五折下试比过其他常见回归模型（不进成绩表；除随机森林外均用线性回归的 210 列并对缺失值按折内中位数填补、标准化）：
+
+| 模型 | 均方根误差 | $\pm 30\%$ 命中率 | 备注 |
+| --- | --- | --- | --- |
+| KNN（$k=15$） | 0.920 | 30.5% | 高维稀疏标签下距离失灵 |
+| MLP 神经网络（`128→64`） | 0.886 | 32.0% | 万级表格数据易过拟合，不如线性回归 |
+| 岭回归（Ridge，$\alpha=10$） | 0.824 | 36.3% | 与普通线性回归持平，瓶颈不在过拟合而在非线性 |
+| 支持向量回归（SVR-RBF） | 0.806 | 39.7% | 略优于线性回归，但速度最慢且远不如树模型 |
+| 随机森林（200 棵） | 0.723 | 43.1% | 明显好于非树模型，但误差、命中率和速度均不如梯度提升树 |
+| 梯度提升树（`HistGradientBoosting`） | 0.699 | 46.2% | 各项最优，且原生支持缺失值 |
+
+对比图 `figures/model_comparison.png`（左均方根误差、右 $\pm 30\%$ 命中率，另画固定倍数作参照），由同一个临时脚本画出，是 `figures/` 里唯一没有对应 `viz` 脚本的图。
+
 特征重要性按组算（`analysis/feature_importance.py`，`experiment = feature_importance`）：模型训练好后，把考题里一组列的值打乱，看成绩变差多少，变差越多说明模型越依赖这组。好比考试时把某道题的条件涂乱，分数掉得越多，这道题越靠这个条件。打乱只换考题、不重新训练，每折训练一次。按组而不按单列：标签有 192 列，单看每列都很小；价格几列意思相近，只打乱一列，模型还能靠另一列补上。一组的几列用同一种打乱顺序，组内的搭配保留，只切断它们和这款游戏的对应。sklearn 的这种树模型不自带重要性；按“被用来切分几次”算的重要性又偏向取值多的列，所以不用。和参数比较一样换 5 种分折方式各跑一遍。
 
 结果（5 种分折的平均；不打乱时 0.700、45.6%，完全不用特征的固定倍数为 1.018、26.1%）：
@@ -298,10 +340,10 @@ docs/                                    # 设计（DEVELOPMENT）、推导（DE
 第二步，在校准/测试集上（按游戏留一法）对树模型输出做线性校准：
 
 $$
-\ln k_{\text{true}} = \gamma_0 + \beta \cdot \ln k_{\text{tree}}(x) + c \cdot \ln(\text{游戏年龄})
+\ln k_{\text{true}} = \alpha \cdot \ln k_{\text{tree}}(x) + \beta \cdot \ln(\text{游戏年龄}) + \gamma
 $$
 
-其中 $\ln k_{\text{tree}}(x)$ 为树模型输出，$\gamma_0$ 为截距，$\beta$ 为缩放，$c$ 为年龄项系数，含义见 [DERIVATIONS.md](DERIVATIONS.md)“校准公式”一节。游戏年龄单位为年，不足 30 天的按 30 天算。全部 116 款校准游戏拟合得 $\gamma_0 \approx 0.107$、$\beta \approx 0.929$、$c \approx -0.238$。
+其中 $\ln k_{\text{tree}}(x)$ 为树模型输出，$\alpha$ 为缩放，$\beta$ 为年龄项系数，$\gamma$ 为截距，含义见 [DERIVATIONS.md](DERIVATIONS.md)“校准公式”一节。游戏年龄单位为年，不足 30 天的按 30 天算。全部 116 款校准游戏拟合得 $\alpha \approx 0.929$、$\beta \approx -0.238$、$\gamma \approx 0.107$。
 
 树模型的输入里已经有游戏年龄，校准里还要这一项，是因为树学的是 2018 年的规律：训练集里游戏越老 $k$ 越大（见“采集”一节的已知偏差，老游戏都是评测系统上线前上架的），近年游戏没有这个效应。按年龄分档看 $\ln k$ 的平均值：
 
@@ -313,7 +355,7 @@ $$
 | 2 到 5 年 | 4.59 | 4.18 | 3.94 |
 | 5 年以上 | 5.23 | 4.91 | 4.06 |
 
-这张表画成了图 `figures/calibration_age.png`（`viz.calibration_age`）。树照旧规律把老游戏估高、刚上架的估低（校准集里刚上架的多是“首周卖了多少”，评测还没跟上销量，$k$ 偏高）。树看不到近年的真值，只能在校准这一步纠正。只有 $\gamma_0$、$\beta$ 两个系数时 $\beta \approx 0.483$，只能把树的估计整体压扁一半；加上年龄项后 $\beta$ 回到约 0.93，树的其余判断基本可以原样采用，留一法均方根误差从 0.683 降到 0.641。这一项的改进集中在少数几款游戏上（不设年龄下限时 80% 来自 5 款），所以年龄设 30 天的下限，系数不被刚上架几天的游戏带着走；不设下限时误差更低（0.598），但对下限怎么取很敏感。
+这张表画成了图 `figures/calibration_age.png`（`viz.calibration_age`）。树照旧规律把老游戏估高、刚上架的估低（校准集里刚上架的多是“首周卖了多少”，评测还没跟上销量，$k$ 偏高）。树看不到近年的真值，只能在校准这一步纠正。只有 $\alpha$、$\gamma$ 两个系数时 $\alpha \approx 0.483$，只能把树的估计整体压扁一半；加上年龄项后 $\alpha$ 回到约 0.93，树的其余判断基本可以原样采用，留一法均方根误差从 0.683 降到 0.641。这一项的改进集中在少数几款游戏上（不设年龄下限时 80% 来自 5 款），所以年龄设 30 天的下限，系数不被刚上架几天的游戏带着走；不设下限时误差更低（0.598），但对下限怎么取很敏感。
 
 原设计另有两项：政策后评测占比 $\delta \cdot p_{\text{post}}$（评测政策 2019-11-01 变化）和评测数 $\eta \cdot \ln R$。留一法下加上它们误差都不降（没有年龄项时 0.683 变成 0.686、0.688），没有采用；$p_{\text{post}}$ 用各段评测总数按时间近似，`post_policy` 口径没有采。换成线性回归（训练集上学的 210 列或 18 列，或直接在校准集上用 1 到 8 个特征回归）也都不如树模型加校准。校准样本只有一百多条，系数越少越稳。
 
@@ -424,10 +466,10 @@ $$
 评估完成后，用全部数据重新拟合一次，得到交付使用的最终模型，称为全量拟合：
 
 - 树模型与信号 B 的 $a$、$b$：用全部训练集拟合。超参数和特征沿用五折交叉验证选定的结果，不再调整。
-- 信号 A 的校准系数 $\gamma_0$、$\beta$、$c$ 和信号 B 的平移量：用全部校准/测试集拟合。
+- 信号 A 的校准系数 $\alpha$、$\beta$、$\gamma$ 和信号 B 的平移量：用全部校准/测试集拟合。
 - 融合的各档占比：取训练集五折的误差计算。区间的上下倍数：取全部校准/测试集上融合结果的留一法误差计算。
 
-全量拟合的结果保存后即冻结：`python -m analysis.calibration` 跑完把树模型、标签清单、$\gamma_0$、$\beta$、$c$、B 的 $a$、$b$ 和平移量、各档占比、区间倍数存进 `data/models/frozen.joblib`（不入 git）。存的树是去掉校准集重合游戏后训练的那棵，校准系数是对着它定的，两者配套。单款查询和展示都只读这份结果，不再拟合。报告中的准确度一律引用留一法的成绩，而不是全量拟合后在同一批数据上的成绩，因为后者用到了被测游戏本身，会偏乐观。
+全量拟合的结果保存后即冻结：`python -m analysis.calibration` 跑完把树模型、标签清单、$\alpha$、$\beta$、$\gamma$、B 的 $a$、$b$ 和平移量、各档占比、区间倍数存进 `data/models/frozen.joblib`（不入 git）。存的树是去掉校准集重合游戏后训练的那棵，校准系数是对着它定的，两者配套。单款查询和展示都只读这份结果，不再拟合。报告中的准确度一律引用留一法的成绩，而不是全量拟合后在同一批数据上的成绩，因为后者用到了被测游戏本身，会偏乐观。
 
 ### 5.3 比较指标
 
