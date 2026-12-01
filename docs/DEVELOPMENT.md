@@ -106,7 +106,7 @@ viz/                     # 画图；入口 python -m viz.<脚本>，一张图（
   calibration_comparison.py  calibration_age.py
 query/                   # 单款查询 python -m query <appid>：记一行、采这一款、重跑清洗、用冻结的模型估算
 common/                  # 各模块共用的小工具：paths（路径）、log（日志）、clock（时间）；不含业务逻辑
-tests/                   # 采集、清洗、样本表、评估、画图的单元测试；fixtures/ 是录下来的接口返回样本
+tests/                   # 单元测试，按被测模块分 crawler/ pipeline/ analysis/ viz/；crawler/fixtures/ 是录下来的接口返回样本
 data/
   source/                #   原始 CSV（Ars 原件、手填真值表），入 git
   steam.db  models/  logs/   # 数据库、冻结的模型、日志，不入 git（除 raw_* 外可重建）
