@@ -18,7 +18,7 @@ const CH4 = { nameX: 190, headY: 300, baseY: 388, row0: 484, step: 56, errB: 470
 // 镜 14 的年份图
 const YEAR4 = { x0: 150, x1: 1000, yBase: 810, yTop: 310, kMax: 330 };
 const LAUNCH4 = 2013 + 10 / 12;  // 2013 年 11 月评测上线
-// 组的 id → 考题表的第几列（和 part3.js 的 GROUPS3 同一个顺序）、成绩表上的名字
+// 组的 id → 考题表的第几列（和 3_tree_model.js 的 GROUPS3 同一个顺序）、成绩表上的名字
 const NUM_SIZE4 = 38;
 
 function preparePart4(data) {
@@ -98,7 +98,7 @@ function mix4(a, b, p) {
 
 // ---------- 考题表 ----------
 
-// 表的位置：镜 13 开头从第三段停下的位置（NARROW3）滑到左边；列宽算法和 part3.js 的 table3 一样
+// 表的位置：镜 13 开头从第三段停下的位置（NARROW3）滑到左边；列宽算法和 3_tree_model.js 的 table3 一样
 function geom4(t) {
   const k = ease.inOutCubic(ramp(t, B4.s13, B4.s13 + 0.8));
   const g = {};

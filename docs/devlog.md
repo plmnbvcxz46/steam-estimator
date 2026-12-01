@@ -472,3 +472,4 @@
 - 文档补上多模型对比图 `figures/model_comparison.png` 的引用（DEVELOPMENT、PRESENTATION 的多模型表下和图表清单），注明它由临时脚本画出，没有 `viz` 脚本。
 - DEVELOPMENT 2.1 的目录结构按实际文件重写成逐文件的树，补上 `slides/`（PPT 生成脚本、讲解视频）和 `tests/fixtures/`。
 - 删除 PPT（`slides/build_deck.js`、`slides/steamguess.pptx`）：答辩不再用 PPT；生成脚本还依赖本机 `~/.claude/skills` 里的主题脚本，换机器跑不了。
+- 讲解视频从 `slides/video/` 提到顶层 `video/`，按用途分子目录：`engine/`（动效、时间轴、音效表）、`scenes/`（七段画面，`part1.js`…`part7.js` 按内容改名为 `1_k_unstable.js`…`7_overview.js`）、`tools/`（取数、配音、录制）。`slides/` 删空。只挪文件、改路径，画面代码不变；截了一帧核对页面、字体和分镜都能加载。

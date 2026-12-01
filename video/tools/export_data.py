@@ -1,6 +1,6 @@
 """讲解视频的取数：把动画要画的真实数字导成一个 JSON，动画页只读这个文件。
 
-用法（在仓库根目录）：.venv/bin/python -m slides.video.export_data <输出 json>
+用法（在仓库根目录）：.venv/bin/python -m video.tools.export_data <输出 json>
 
 数据库只读打开。能复用 viz/ 里的算法就直接导入，保证视频里的数和 figures/ 里的图一致。
 """
@@ -160,7 +160,7 @@ def source_counts(conn):
     }
 
 
-# 镜 13–16 左边考题表的 9 列：组名和 part3.js 的 GROUPS3 同一个顺序，最后一列是答案
+# 镜 13–16 左边考题表的 9 列：组名和 3_tree_model.js 的 GROUPS3 同一个顺序，最后一列是答案
 TABLE_GROUPS = ["game_age", "tags", "total_reviews", "positive_rate", "steam_purchase",
                 "languages", "playtime", "price"]
 TABLE_ROWS = 20

@@ -28,4 +28,4 @@ data/logs/*
 CLAUDE.md
 
 # 讲解视频的构建目录：数据、字体、录出来的视频，都能重新生成
-slides/video/build/
+video/build/
