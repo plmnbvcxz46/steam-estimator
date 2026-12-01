@@ -470,3 +470,4 @@
 - 删除试过没用的背景音乐 `slides/video/music/`，`sfx.js` 里的 `MUSIC` 开关和 `render.mjs` 里混背景音乐的分支一起删掉，混音只剩配音和音效两条轨。成片本来就不加背景音乐，声音不变。
 - `.gitignore` 删掉 `data/split/`：那是多机分头采集的产物，脚本早已删除。
 - 文档补上多模型对比图 `figures/model_comparison.png` 的引用（DEVELOPMENT、PRESENTATION 的多模型表下和图表清单），注明它由临时脚本画出，没有 `viz` 脚本。
+- DEVELOPMENT 2.1 的目录结构按实际文件重写成逐文件的树，补上 `slides/`（PPT 生成脚本、讲解视频）和 `tests/fixtures/`。

@@ -78,18 +78,48 @@ $$
 目录结构：
 
 ```
-crawler/   pipeline/   analysis/   viz/   # 四个模块；crawler、pipeline 各有总入口 python -m crawler、python -m pipeline，analysis、viz 的入口为 python -m 模块.脚本
-  crawler/sources/                       # 一个数据源一个文件：ars、gamalytic、manual_truth（三个导入真值的各有入口 python -m crawler.sources.<数据源>）、itad、review_counts、reviews、steamcharts、store_items（只有干活的函数，由总入口调用）
-  pipeline/ 现有脚本                      # games、prices、review_counts、charts、sales_truth，各有入口 python -m pipeline.<脚本>；样本表是一个包 pipeline/samples/，入口为 python -m pipeline.samples；总入口按顺序全部重建
-  viz/ 现有脚本                           # k_by_reviews、reviews_vs_players、method_comparison、tree_params、feature_importance、signal_b_fit、signal_b_comparison、fusion_comparison、fusion_by_reviews、calibration_comparison、calibration_age
-  analysis/                              # evaluation（读训练样本、分折、算误差、存成绩）、model_inputs（样本表转模型输入）、baselines（固定倍数、线性回归两个对照）、signal_a（树模型，三种方法的五折成绩）、tree_params（参数比较）、feature_importance（特征按组重要性）、signal_b（信号 B 的五折成绩，和 A 在能算 B 的游戏上比）、fusion（两路按评测数分档加权融合的五折成绩）、calibration（校准集上两路的校准、融合和留一法成绩）
-  crawler/ 其余文件                       # appids（采集名单：每一项是游戏加截止日）、请求、采集日志
-common/                                  # 各模块共用的小工具：路径、日志、时间；不含业务逻辑
-query/                                   # 单款查询入口 python -m query <appid>：记一行、采这一款、重跑清洗、用冻结的模型估算
-tests/                                   # 采集、清洗、样本表、评估、画图的单元测试
-data/                                    # steam.db、models/、logs/ 的内容不入 git（除 raw_* 外可重建）；data/source/ 的原始 CSV（Ars 原件、手填真值表）入 git
-figures/                                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
-docs/                                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）
+crawler/                 # 采集；总入口 python -m crawler
+  appids.py              #   采集名单：每一项是（游戏, 截止日）
+  http.py                #   请求：限速、重试
+  crawl_log.py           #   采集日志：哪些已有定论，续传时跳过
+  sources/               #   一个数据源一个文件
+    ars.py  gamalytic.py  manual_truth.py                  # 导入真值表，各有入口 python -m crawler.sources.<数据源>
+    itad.py  review_counts.py  reviews.py  steamcharts.py  store_items.py   # 只有干活的函数，由总入口调用
+pipeline/                # 清洗；总入口 python -m pipeline 按顺序全部重建
+  games.py  prices.py  review_counts.py  charts.py  sales_truth.py         # 各清洗一张表，各有入口 python -m pipeline.<脚本>
+  samples/               #   样本表，入口 python -m pipeline.samples
+    build.py             #     汇总：建表、选出训练/校准/查询三组的游戏、调各组特征、写入
+    store_features.py  price_features.py  review_count_features.py  charts_features.py  playtime_features.py   # 各组特征
+analysis/                # 分析；入口 python -m analysis.<脚本>
+  evaluation.py          #   读训练样本、分折、算误差、存成绩
+  model_inputs.py        #   样本表转模型输入
+  baselines.py           #   固定倍数、线性回归两个对照
+  signal_a.py            #   树模型，三种方法的五折成绩
+  tree_params.py         #   树模型参数比较
+  feature_importance.py  #   特征按组重要性
+  signal_b.py            #   信号 B 的五折成绩，和 A 在能算 B 的游戏上比
+  fusion.py              #   两路按评测数分档加权融合的五折成绩
+  calibration.py         #   校准集上两路的校准、融合和留一法成绩；全量拟合并冻结模型
+viz/                     # 画图；入口 python -m viz.<脚本>，一张图（或一组）一个脚本，输出到 figures/
+  k_by_reviews.py  reviews_vs_players.py  method_comparison.py  tree_params.py  feature_importance.py
+  signal_b_fit.py  signal_b_comparison.py  fusion_comparison.py  fusion_by_reviews.py
+  calibration_comparison.py  calibration_age.py
+query/                   # 单款查询 python -m query <appid>：记一行、采这一款、重跑清洗、用冻结的模型估算
+common/                  # 各模块共用的小工具：paths（路径）、log（日志）、clock（时间）；不含业务逻辑
+tests/                   # 采集、清洗、样本表、评估、画图的单元测试；fixtures/ 是录下来的接口返回样本
+data/
+  source/                #   原始 CSV（Ars 原件、手填真值表），入 git
+  steam.db  models/  logs/   # 数据库、冻结的模型、日志，不入 git（除 raw_* 外可重建）
+figures/                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
+                         #   例外：model_comparison.png 由临时脚本画出，没有对应的 viz 脚本
+slides/                  # 答辩材料
+  build_deck.js          #   生成 PPT：node slides/build_deck.js → steamguess.pptx（入 git）
+  video/                 #   讲解视频，做法见 video/storyboard.md
+    export_data.py  voice.py  render.mjs   # 取数、合成配音、逐帧录制并混音
+    film.html  film.js  motion.js  part1.js … part7.js  sfx.js   # 画面、时间轴、动效、七段画面、音效表
+    sfx/                 #     音效文件；来源和许可见 sfx/SOURCE.md，Pixabay 的三个不入 git
+    build/               #     数据、字体、配音、分镜和成片，不入 git
+docs/                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）
 ```
 
 技术栈：Python 3.11+、`requests`、`pandas`、`numpy`、`scipy`、`scikit-learn`、`joblib`、SQLite、`matplotlib`。
