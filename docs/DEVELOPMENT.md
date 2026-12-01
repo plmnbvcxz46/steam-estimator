@@ -106,19 +106,20 @@ viz/                     # 画图；入口 python -m viz.<脚本>，一张图（
   calibration_comparison.py  calibration_age.py
 query/                   # 单款查询 python -m query <appid>：记一行、采这一款、重跑清洗、用冻结的模型估算
 common/                  # 各模块共用的小工具：paths（路径）、log（日志）、clock（时间）；不含业务逻辑
-tests/                   # 采集、清洗、样本表、评估、画图的单元测试；fixtures/ 是录下来的接口返回样本
+tests/                   # 单元测试，按被测模块分 crawler/ pipeline/ analysis/ viz/；crawler/fixtures/ 是录下来的接口返回样本
 data/
   source/                #   原始 CSV（Ars 原件、手填真值表），入 git
   steam.db  models/  logs/   # 数据库、冻结的模型、日志，不入 git（除 raw_* 外可重建）
-figures/                 # 生成的图和 dataflow.html（数据流图），入 git；改了画图或分析代码就重画，和代码一起提交
+figures/                 # 生成的图，入 git；改了画图或分析代码就重画，和代码一起提交
                          #   例外：model_comparison.png 由临时脚本画出，没有对应的 viz 脚本
-slides/                  # 答辩材料
-  video/                 #   讲解视频，做法见 video/storyboard.md
-    export_data.py  voice.py  render.mjs   # 取数、合成配音、逐帧录制并混音
-    film.html  film.js  motion.js  part1.js … part7.js  sfx.js   # 画面、时间轴、动效、七段画面、音效表
-    sfx/                 #     音效文件；来源和许可见 sfx/SOURCE.md，Pixabay 的三个不入 git
-    build/               #     数据、字体、配音、分镜和成片，不入 git
-docs/                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）
+video/                   # 讲解视频，目录和做法见 video/storyboard.md 的“制作要点”
+  storyboard.md  film.html   # 分镜和旁白；画面页
+  engine/                #   画面底层：motion.js 动效、film.js 时间轴和字幕、sfx.js 音效表
+  scenes/                #   七段画面，一段一个文件：1_k_unstable.js … 7_overview.js
+  tools/                 #   export_data.py 取数 → voice.py 合成配音 → render.mjs 录制并混音
+  sfx/                   #   音效文件；来源和许可见 sfx/SOURCE.md，Pixabay 的三个不入 git
+  build/                 #   数据、字体、配音、分镜视频和成片，不入 git
+docs/                    # 设计（DEVELOPMENT）、推导（DERIVATIONS）、决策记录（devlog）、讲解稿（PRESENTATION）、数据流图（dataflow.html，手画的交互页）
 ```
 
 技术栈：Python 3.11+、`requests`、`pandas`、`numpy`、`scipy`、`scikit-learn`、`joblib`、SQLite、`matplotlib`。

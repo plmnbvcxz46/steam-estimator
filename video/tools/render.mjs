@@ -2,10 +2,10 @@
 // 截图直接喂给 ffmpeg 压成 MP4。每镜单独一个文件，改了一镜只重录这一镜，最后拼起来。
 //
 // 用法（在仓库根目录）：
-//   node slides/video/render.mjs <构建目录> <首镜>-<末镜>                 录视频
-//   node slides/video/render.mjs <构建目录> <首镜>-<末镜> --at 3.2,10-12/8   只截这些时刻的图（秒；a-b/n 是 a 到 b 均匀取 n 张）
-//   node slides/video/render.mjs <构建目录> <首镜>-<末镜> --beats              打印每个动作的时刻
-//   node slides/video/render.mjs <构建目录> <首镜>-<末镜> --audio              不重录画面，用 shots/ 里已有的镜重新配声音（配音 + sfx.js 里的音效）
+//   node video/tools/render.mjs <构建目录> <首镜>-<末镜>                 录视频
+//   node video/tools/render.mjs <构建目录> <首镜>-<末镜> --at 3.2,10-12/8   只截这些时刻的图（秒；a-b/n 是 a 到 b 均匀取 n 张）
+//   node video/tools/render.mjs <构建目录> <首镜>-<末镜> --beats              打印每个动作的时刻
+//   node video/tools/render.mjs <构建目录> <首镜>-<末镜> --audio              不重录画面，用 shots/ 里已有的镜重新配声音（配音 + sfx.js 里的音效）
 //   加 --keep-sfx 留下单独的音效轨 film_a-b_sfx.wav，核对音效时刻用
 //   以上都可以加 --eval "<代码>"，打开页面后先执行，出样品切换画法用
 // 构建目录里要先有 data.json（export_data.py 导出）和 fonts/（NotoSansSC.ttf、Inter.ttf）。
@@ -22,6 +22,7 @@ const SKILL_DIR = join(homedir(), ".claude/skills/browser-screenshot");
 const { chromium } = await import(join(SKILL_DIR, "node_modules/playwright/index.mjs"));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const VIDEO = join(HERE, "..");   // video/：分镜、画面页和音效在这一层，本脚本在 video/tools/
 const FPS = 60;
 
 // ---------- 语速和每镜的时长 ----------
@@ -51,7 +52,7 @@ function speechWeights(text) {
 // 分镜表的一行长这样：| 镜 | 秒 | 画面与动效 | 屏幕字 | 配音 / 字幕 |
 // 单元格里的竖线都是全角“｜”，所以按半角 | 切开是安全的
 function readStoryboard(voiceDir) {
-  const text = readFileSync(join(HERE, "storyboard.md"), "utf8");
+  const text = readFileSync(join(VIDEO, "storyboard.md"), "utf8");
   const shots = [];
   for (const line of text.split("\n")) {
     if (!/^\| \d+ \| \d+ \|/.test(line)) continue;
@@ -139,7 +140,7 @@ async function openFilm(buildDir, story) {
   await page.route("http://film.local/**", (route) => {
     const name = new URL(route.request().url()).pathname.slice(1);
     const fromBuild = name === "data.json" || name.startsWith("fonts/");
-    route.fulfill({ path: fromBuild ? join(buildDir, name) : join(HERE, name) });
+    route.fulfill({ path: fromBuild ? join(buildDir, name) : join(VIDEO, name) });
   });
   await page.goto("http://film.local/film.html");
   const data = JSON.parse(readFileSync(join(buildDir, "data.json"), "utf8"));
@@ -241,7 +242,7 @@ function buildSfx(cues, sounds, offset, secs, outPath) {
     const s = sounds[sound];
     if (s === null) continue;  // 设成 null 的声音是这一版不用的
     if (!loaded[sound]) {
-      const samples = readWav(join(HERE, "sfx", s.file));
+      const samples = readWav(join(VIDEO, "sfx", s.file));
       const peak = samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
       const gain = Math.pow(10, s.db / 20) / peak;
       loaded[sound] = samples.map((x) => x * gain);
