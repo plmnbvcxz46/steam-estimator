@@ -1,24 +1,24 @@
-// 第六段：校准、区间与单款查询（镜 23–25）
-// 镜 23：右边“近年 116 款”三根柱子（原样、校准后、融合），虚线是 2018 年训练集上的 46.2%；
+// 第七段：校准、区间与单款查询（镜 34–36）
+// 镜 34：右边“近年 116 款”三根柱子（原样、校准后、融合），虚线是 2018 年训练集上的 46.2%；
 //        左边 k 随游戏年龄的变化：2018 年训练集一路往上，近年游戏基本持平。
-// 镜 24：上面是留一法的“真值 ÷ 估计”，有信号 B、没有信号 B 各一行，括出中间八成；下面一把对比尺，两路相差超过 1.65 倍标“低”。
-// 镜 25：单款查询：顶上四步连线，中间 Vampire Survivors 的估计、80% 区间和置信标签。
+// 镜 35：上面是留一法的“真值 ÷ 估计”，有信号 B、没有信号 B 各一行，括出中间八成；下面一把对比尺，两路相差超过 1.65 倍标“低”。
+// 镜 36：单款查询：顶上四步连线，中间 Vampire Survivors 的估计、80% 区间和置信标签。
 // 数字都从 data.json 的 calibration 读。变量都带 6 结尾。
 
 let B6 = null;
 let layer6 = null;
-let STRIP6 = null;  // 镜 24 每个点的位置（固定种子错开）
+let STRIP6 = null;  // 镜 35 每个点的位置（固定种子错开）
 
-// 镜 23
+// 镜 34
 const AGE6 = { x0: 150, x1: 900, top: 320, base: 790, lo: 20, hi: 250, ticks: [30, 50, 100, 200] };
 const AGE_LABELS6 = ["0–0.1", "0.1–0.5", "0.5–2", "2–5", "5+"];
 const BAR6 = { base: 790, scale: 900, w: 120, xs: [1270, 1470, 1670], refX0: 1190, refX1: 1750 };
 
-// 镜 24
+// 镜 35
 const RATIO6 = { x0: 260, x1: 1460, lo: 0.15, hi: 1 / 0.15, rows: [370, 510], axis: 600, ticks: [0.2, 0.5, 1, 2, 5] };
 const RULER6 = { x0: 420, x1: 1260, lo: 15, hi: 120, y: 800 };
 
-// 镜 25
+// 镜 36
 const STEPS6 = ["采集", "清洗", "两路估计", "合并"];
 const QAXIS6 = { x0: 560, x1: 1360, lo: 4e6, hi: 3e7, y: 720 };
 
@@ -34,38 +34,38 @@ function preparePart6(data) {
 }
 
 function buildBeats6() {
-  const b = { s23: shot(23).start, s24: shot(24).start, s25: shot(25).start };
-  // 镜 23
-  b.recent6 = word(23, "近年公布");
-  b.raw6 = word(23, "原模型");
-  b.drop6 = word(23, "下降");
-  b.older6 = word(23, "越老");
-  b.noLonger6 = word(23, "不再成立");
-  b.ageFix6 = word(23, "年龄修正");
-  b.fused6 = word(23, "融合后回升");
-  // 镜 24
-  b.eighty6 = word(24, "八成把握");
-  b.interval6 = word(24, "预测区间");
-  b.differ6 = word(24, "两路估计相差");
-  b.low6 = word(24, "标为低");
-  // 镜 25
-  b.minute6 = word(25, "一分钟");
-  b.crawl6 = word(25, "采集");
-  b.clean6 = word(25, "清洗");
-  b.merge6 = word(25, "两路合并");
-  b.units6 = word(25, "估算销量");
-  b.range6 = word(25, "区间及");
-  b.label6 = word(25, "置信标签");
+  const b = { s34: shot(34).start, s35: shot(35).start, s36: shot(36).start };
+  // 镜 34
+  b.recent6 = word(34, "近年公布");
+  b.raw6 = word(34, "原模型");
+  b.drop6 = word(34, "下降");
+  b.older6 = word(34, "越老");
+  b.noLonger6 = word(34, "不再成立");
+  b.ageFix6 = word(34, "年龄修正");
+  b.fused6 = word(34, "融合后回升");
+  // 镜 35
+  b.eighty6 = word(35, "八成把握");
+  b.interval6 = word(35, "预测区间");
+  b.differ6 = word(35, "两路估计相差");
+  b.low6 = word(35, "标为低");
+  // 镜 36
+  b.minute6 = word(36, "一分钟");
+  b.crawl6 = word(36, "采集");
+  b.clean6 = word(36, "清洗");
+  b.merge6 = word(36, "两路合并");
+  b.units6 = word(36, "估算销量");
+  b.range6 = word(36, "区间及");
+  b.label6 = word(36, "置信标签");
   return b;
 }
 
-// 镜 22 → 23：第五段的柱子退场
+// 镜 33 → 34：第六段的柱子退场
 function drawHandoff6(ctx, t) {
-  const p = ease.inOutCubic(ramp(t, B6.s23, B6.s23 + 0.5));
+  const p = ease.inOutCubic(ramp(t, B6.s34, B6.s34 + 0.5));
   if (p >= 1) return;
   const g = layer6.getContext("2d");
   g.clearRect(0, 0, W, H);
-  drawPart5(g, chartCtx, B6.s23 - 1 / 120);
+  drawPart5(g, chartCtx, B6.s34 - 1 / 120);
   ctx.save();
   ctx.globalAlpha = 1 - p;
   ctx.translate(W / 2, H / 2);
@@ -89,10 +89,10 @@ function shotExit6(t, next) {
   return ease.inCubic(ramp(t, next, next + 0.35));
 }
 
-// ---------- 镜 23 ----------
+// ---------- 镜 34 ----------
 
 function drawBars6(ctx, t) {
-  const exit = shotExit6(t, B6.s24);
+  const exit = shotExit6(t, B6.s35);
   if (t < B6.recent6 - 0.1 || exit >= 1) return;
   const C = DATA.calibration;
   const { base, scale, w, xs } = BAR6;
@@ -137,7 +137,7 @@ function ageY6(k) {
 }
 
 function drawAge6(ctx, t) {
-  const exit = shotExit6(t, B6.s24);
+  const exit = shotExit6(t, B6.s35);
   const start = B6.older6 - 0.3;
   if (t < start || exit >= 1) return;
   const C = DATA.calibration;
@@ -182,15 +182,15 @@ function drawAge6(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 24 ----------
+// ---------- 镜 35 ----------
 
 function ratioX6(r) {
   return logPos6(Math.min(Math.max(r, RATIO6.lo), RATIO6.hi), RATIO6.lo, RATIO6.hi, RATIO6.x0, RATIO6.x1);
 }
 
 function drawRatios6(ctx, t) {
-  const exit = shotExit6(t, B6.s25);
-  const start = B6.s24 + 0.2;
+  const exit = shotExit6(t, B6.s36);
+  const start = B6.s35 + 0.2;
   if (t < start || exit >= 1) return;
   const C = DATA.calibration;
   const { x0, x1, axis } = RATIO6;
@@ -254,7 +254,7 @@ function rulerX6(k) {
 
 // 对比尺：Vampire Survivors 两路各估的 k，差 1.91 倍，超过 1.65 倍，标“低”
 function drawRuler6(ctx, t) {
-  const exit = shotExit6(t, B6.s25);
+  const exit = shotExit6(t, B6.s36);
   const start = B6.differ6;
   if (t < start - 0.2 || exit >= 1) return;
   const Q = DATA.calibration.query;
@@ -290,7 +290,7 @@ function drawRuler6(ctx, t) {
   riseSegs(ctx, [num((Q.k_b / Q.k_a).toFixed(2), 26, COLOR.acc), cjk(" 倍", 22, COLOR.acc)], (ax + bx) / 2, y - 26, ramp(t, start + 0.6, start + 0.9), 0, "center");
 
   // 念到“标为低”：右边弹出“低”
-  drawLowTag6(ctx, t, RULER6.x1 + 110, y, B6.low6, B6.s25);
+  drawLowTag6(ctx, t, RULER6.x1 + 110, y, B6.low6, B6.s36);
   ctx.restore();
 }
 
@@ -312,10 +312,10 @@ function drawLowTag6(ctx, t, x, y, at, out) {
   ctx.restore();
 }
 
-// ---------- 镜 25 ----------
+// ---------- 镜 36 ----------
 
 function drawSteps6(ctx, t) {
-  const start = B6.s25 + 0.2;
+  const start = B6.s36 + 0.2;
   if (t < start) return;
   const y = 200;
   const S = 34;
@@ -355,7 +355,7 @@ function wan6(v) {
 }
 
 function drawQuery6(ctx, t) {
-  const start = B6.s25 + 0.3;
+  const start = B6.s36 + 0.3;
   if (t < start) return;
   const Q = DATA.calibration.query;
   // 游戏名和评测数
@@ -415,4 +415,4 @@ function drawPart6(ctx, chart, t) {
   ctx.restore();
 }
 
-PARTS.push({ first: 23, last: 25, prepare: preparePart6, draw: drawPart6 });
+PARTS.push({ first: 34, last: 36, prepare: preparePart6, draw: drawPart6 });

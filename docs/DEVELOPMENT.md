@@ -114,8 +114,8 @@ figures/                 # 生成的图，入 git；改了画图或分析代码�
                          #   例外：model_comparison.png 由临时脚本画出，没有对应的 viz 脚本
 video/                   # 讲解视频，目录和做法见 video/storyboard.md 的“制作要点”
   storyboard.md  film.html   # 分镜和旁白；画面页
-  engine/                #   画面底层：motion.js 动效、film.js 时间轴和字幕、sfx.js 音效表
-  scenes/                #   七段画面，一段一个文件：1_k_unstable.js … 7_overview.js
+  engine/                #   画面底层：motion.js 动效、film.js 时间轴和字幕、code_panel.js 代码面板、sfx.js 音效表
+  scenes/                #   八段画面，一段一个文件：1_k_unstable.js … 8_overview.js；code_inserts.js 是插在各段中间的代码镜
   tools/                 #   export_data.py 取数 → voice.py 合成配音 → render.mjs 录制并混音
   sfx/                   #   音效文件；来源和许可见 sfx/SOURCE.md，Pixabay 的三个不入 git
   build/                 #   数据、字体、配音、分镜视频和成片，不入 git

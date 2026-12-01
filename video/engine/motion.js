@@ -20,6 +20,7 @@ const FONT = { body: "NotoSC", display: "NotoSC", displayWeight: 700, num: "Inte
 const FONT_FILES = {
   NotoSC: ["NotoSansSC.ttf", "100 900"],
   Inter: ["Inter.ttf", "100 900"],
+  JetBrainsMono: ["JetBrainsMonoNL-Medium.ttf", "500"],  // 代码镜的等宽字体，NL 是不带连字的版本（== 不会连成一个符号）；SIL 开源字体许可
 };
 
 // ---------- 时间和缓动 ----------

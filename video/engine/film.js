@@ -83,10 +83,31 @@ function renderFrame(t) {
 
   const now = currentShot(t);
   for (const part of PARTS) {
-    if (now.n < part.first || now.n > part.last) continue;
+    if (!partOwns(part, now.n)) continue;
     part.draw(ctx, chartCtx, t);
   }
   drawSubtitle(ctx, t);
+}
+
+// 这一镜归不归这一段画。插入镜（代码镜）的段用 shots 列出自己的镜号；
+// 它们插在别的段中间，那一段的 first–last 虽然盖住了这些镜号，也要让出来
+function partOwns(part, n) {
+  if (part.shots) return part.shots.includes(n);
+  if (n < part.first || n > part.last) return false;
+  return !PARTS.some((p) => p.shots && p.shots.includes(n));
+}
+
+// 把 frozenT 这一刻整幅画面（字幕除外）画进 layer：插入镜开头、结尾用它衔接前后镜头
+function drawFrozen(layer, frozenT) {
+  const g = layer.getContext("2d");
+  g.clearRect(0, 0, W, H);
+  const n = currentShot(frozenT).n;
+  for (const part of PARTS) {
+    if (!partOwns(part, n)) continue;
+    chartCtx.clearRect(0, 0, W, H);
+    part.draw(g, chartCtx, frozenT);
+  }
+  chartCtx.clearRect(0, 0, W, H);
 }
 
 // 把图表层贴到画面上。图表右边缘渐隐，镜头推近时图表不会压住右边的说明文字

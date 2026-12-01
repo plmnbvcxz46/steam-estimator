@@ -1,7 +1,7 @@
-// 第二段：三种估 k 的方法（镜 7–9）
+// 第三段：三种估 k 的方法（镜 15–17）
 // 接着第一段最后的画面：散点图留在左边不动，右栏顶上换成当前方法的公式，下面三根柱子。
 // 每种方法：公式升起 → 它的 k 线在散点图上一笔画出 → 估对的游戏从左到右染成朱红 → 柱子跟着长到估对比例。
-// 坐标、镜头、坐标轴直接用第一段的（1_k_unstable.js），这里只画第二段新加的东西。
+// 坐标、镜头、坐标轴直接用第一段的（1_k_unstable.js），这里只画第三段新加的东西。
 // 几个页面脚本共用一个全局作用域，所以这一段的变量都带 2 或 M 结尾，不和第一段重名。
 
 const METHOD_NAMES = ["固定 k", "线性回归", "树模型"];
@@ -41,20 +41,20 @@ function preparePart2(data) {
 }
 
 function buildBeats2() {
-  const b = { s7: shot(7).start, s8: shot(8).start, s9: shot(9).start };
-  b.slots = word(7, "三种预测方法");
+  const b = { s15: shot(15).start, s16: shot(16).start, s17: shot(17).start };
+  b.slots = word(15, "三种预测方法");
   b.clear = b.slots - 0.45;  // 第一段留下的公式和“9623 款”收起，给柱子让位
   // 每种方法四个时刻：公式升起、k 线画出、估对的点扫出来、收起
-  b.head = [word(7, "固定 k"), word(8, "线性回归"), word(9, "树模型")];
-  b.line = [word(7, "共用同一个"), word(8, "直接相加"), word(9, "多个条件")];
-  b.sweep = [word(7, "估对比例"), word(8, "估对比例"), word(9, "估对比例")];
-  b.done = [b.s8, b.s9, Infinity];
+  b.head = [word(15, "固定 k"), word(16, "线性回归"), word(17, "树模型")];
+  b.line = [word(15, "共用同一个"), word(16, "直接相加"), word(17, "多个条件")];
+  b.sweep = [word(15, "估对比例"), word(16, "估对比例"), word(17, "估对比例")];
+  b.done = [b.s16, b.s17, Infinity];
   b.band = b.line[0] + 0.55;        // 45 度线画完，±30% 的带子张开
-  b.rise = word(8, "有所上升");
-  b.fixedEffect = word(8, "依然固定");
-  b.best = word(9, "最高");
-  b.beat = word(9, "优于");
-  b.handoff = Infinity;  // 第三段登记时改成镜 10 的开头
+  b.rise = word(16, "有所上升");
+  b.fixedEffect = word(16, "依然固定");
+  b.best = word(17, "最高");
+  b.beat = word(17, "优于");
+  b.handoff = Infinity;  // 第四段登记时改成镜 18 的开头
   return b;
 }
 
@@ -113,7 +113,7 @@ function drawDots2(c, t) {
 // ---------- k 线和 ±30% 的带子 ----------
 
 function drawLines2(c, t, z) {
-  // 固定 k 的 45 度线：镜 7 是朱红实线；镜 8 起退成灰色虚线，留着当参照，看后两条线往哪弯
+  // 固定 k 的 45 度线：镜 15 是朱红实线；镜 16 起退成灰色虚线，留着当参照，看后两条线往哪弯
   const grow0 = ease.outQuint(ramp(t, B2.line[0], B2.line[0] + 0.55));
   const toRef = ease.inOutCubic(ramp(t, B2.done[0], B2.done[0] + 0.4));
   if (toRef < 1) growLine(c, linesM[0], grow0, { color: COLOR.acc, width: 4.5, head: 7, alpha: 1 - toRef });
@@ -128,7 +128,7 @@ function drawLines2(c, t, z) {
   }
 }
 
-// 镜 7：45 度线两边张开 ±30% 的带子，落在里面就算估对
+// 镜 15：45 度线两边张开 ±30% 的带子，落在里面就算估对
 function drawBand2(c, t) {
   const open = ease.outQuint(ramp(t, B2.band, B2.band + 0.5));
   if (open <= 0) return;
@@ -204,7 +204,7 @@ function drawHeader2(ctx, t) {
   ctx.restore();
 
   for (const m of [0, 1, 2]) {
-    // 第三段开头，树模型的公式交给 3_tree_model.js 接着画（它要飞到顶上）
+    // 第四段开头，树模型的公式交给 4_tree_model.js 接着画（它要飞到顶上）
     if (m === 2 && t >= B2.handoff) continue;
     let segs = headSegs(m);
     if (m === 1) segs = flashCoefficients(segs, t);
@@ -225,7 +225,7 @@ function drawBars2(ctx, t) {
   if (base <= 0) return;
   growLine(ctx, [[COL, BAR_BASE], [COL + 700, BAR_BASE]], base, { color: COLOR.dim, width: 2, cap: "butt" });
 
-  // 镜 9 念到“优于”：从树模型的柱顶往左拉一条虚线，前两根柱子比它矮多少一眼看出。
+  // 镜 17 念到“优于”：从树模型的柱顶往左拉一条虚线，前两根柱子比它矮多少一眼看出。
   // 先画，柱顶的数字压在它上面
   const reach = ease.outQuint(ramp(t, B2.beat, B2.beat + 0.6));
   if (reach > 0) {
@@ -269,7 +269,7 @@ function drawBars2(ctx, t) {
     ctx.save();
     ctx.translate(cx, y);
     ctx.scale(pop, pop);
-    // 升完以后描一圈底色的边：镜 9 那条虚线从数字后面穿过去，不压住数字
+    // 升完以后描一圈底色的边：镜 17 那条虚线从数字后面穿过去，不压住数字
     const enter = ramp(t, B2.sweep[m], B2.sweep[m] + 0.3);
     if (enter < 1) riseSegs(ctx, segs, -width / 2, 0, enter);
     else drawSegs(ctx, segs, -width / 2, 0, true);
@@ -299,4 +299,4 @@ function drawPart2(ctx, chart, t) {
   drawBars2(ctx, t);
 }
 
-PARTS.push({ first: 7, last: 9, prepare: preparePart2, draw: drawPart2 });
+PARTS.push({ first: 15, last: 17, prepare: preparePart2, draw: drawPart2 });

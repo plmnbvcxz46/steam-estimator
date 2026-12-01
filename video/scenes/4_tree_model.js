@@ -1,18 +1,18 @@
-// 第三段：树模型、训练数据与检验（镜 10–12）
-// 镜 10：第二段的画面推远淡出，树模型的公式飞到顶上；画出冻结模型真正的第 1 棵树，
+// 第四段：树模型、训练数据与检验（镜 18–20）
+// 镜 18：第三段的画面推远淡出，树模型的公式飞到顶上；画出冻结模型真正的第 1 棵树，
 //        再缩成 400 棵小树里的第一棵，右边一条曲线跟着树数涨：估对比例从固定 k 的 26.1% 涨到 46.3%。
-// 镜 11：先画出空的样本表（8 组特征加一列答案），五个来源依次弹出在各自负责的列上方，
+// 镜 19：先画出空的样本表（8 组特征加一列答案），五个来源依次弹出在各自负责的列上方，
 //        连线落进去，这几列填上；最后标出行数、列数。
-// 镜 12：样本表横切成 5 份，考试的那一份轮流换一遍；合回去，右边亮出仍估错 3 倍以上的款数。
+// 镜 20：样本表横切成 5 份，考试的那一份轮流换一遍；合回去，右边亮出仍估错 3 倍以上的款数。
 // 变量都带 3 结尾，不和前两段重名。
 
 let B3 = null;
-let layer3 = null;  // 第二段的画面先画在这一层，整层推远淡出
+let layer3 = null;  // 第三段的画面先画在这一层，整层推远淡出
 
 const TOP_Y = 150;      // 公式停在顶上的基线
 const TOP_SIZE = 60;
 
-// 镜 10 的大树（画面正中），节点位置是屏幕坐标
+// 镜 18 的大树（画面正中），节点位置是屏幕坐标
 const TREE3 = {
   root: { x: 960, y: 360 },
   left: { x: 640, y: 560 },
@@ -30,35 +30,35 @@ function preparePart3(data) {
   layer3.width = W;
   layer3.height = H;
   B3 = buildBeats3();
-  B2.handoff = B3.s10;
+  B2.handoff = B3.s18;
 }
 
 function buildBeats3() {
-  const b = { s10: shot(10).start, s11: shot(11).start, s12: shot(12).start };
-  // 镜 10
-  b.tree = word(10, "单棵树");
-  b.price = word(10, "价格");
-  b.age = word(10, "上架时间");
-  b.split = word(10, "逐层分叉");
-  b.many = word(10, "四百棵树");
-  b.grow = word(10, "一棵接一棵");
-  b.fix = word(10, "修补");
-  b.gridEnd = word(10, "前序误差", "end");  // 400 棵在念完“前序误差”时长齐
-  // 镜 11
-  b.groups = word(11, "八组特征");
-  b.table = word(11, "样本表");
-  // 镜 12
-  b.cut = word(12, "分五份");
-  b.rotate = word(12, "轮流");
-  b.rejoin = word(12, "即便如此");
-  b.off = word(12, "估错");
+  const b = { s18: shot(18).start, s19: shot(19).start, s20: shot(20).start };
+  // 镜 18
+  b.tree = word(18, "单棵树");
+  b.price = word(18, "价格");
+  b.age = word(18, "上架时间");
+  b.split = word(18, "逐层分叉");
+  b.many = word(18, "四百棵树");
+  b.grow = word(18, "一棵接一棵");
+  b.fix = word(18, "修补");
+  b.gridEnd = word(18, "前序误差", "end");  // 400 棵在念完“前序误差”时长齐
+  // 镜 19
+  b.groups = word(19, "八组特征");
+  b.table = word(19, "样本表");
+  // 镜 20
+  b.cut = word(20, "分五份");
+  b.rotate = word(20, "轮流");
+  b.rejoin = word(20, "即便如此");
+  b.off = word(20, "估错");
   return b;
 }
 
-// ---------- 镜 10：第二段推远淡出，公式飞到顶上 ----------
+// ---------- 镜 18：第三段推远淡出，公式飞到顶上 ----------
 
 function drawHandoff3(ctx, t) {
-  const p = ease.inOutCubic(ramp(t, B3.s10, B3.s10 + 0.7));
+  const p = ease.inOutCubic(ramp(t, B3.s18, B3.s18 + 0.7));
   if (p >= 1) return;
   const g = layer3.getContext("2d");
   g.clearRect(0, 0, W, H);
@@ -81,7 +81,7 @@ function drawHandoff3(ctx, t) {
 function topSegs3(t) {
   const S = HEAD_SIZE;
   const one = t >= B3.tree && t < B3.grow ? COLOR.acc : COLOR.ink;
-  // 刚从第二段接过来时“树₄₀₀”还是朱红，开始画单棵树时才变黑
+  // 刚从第三段接过来时“树₄₀₀”还是朱红，开始画单棵树时才变黑
   const last = t < B3.tree || t >= B3.gridEnd - 0.1 ? COLOR.acc : COLOR.ink;
   const sub = (text, color) => ({ ...num(text, S * 0.6, color), dy: S * 0.18 });
   return [num("ln ", S), disp("k", S), num(" = ", S), disp("树", S, one), sub("1", one), num(" + ", S),
@@ -89,14 +89,14 @@ function topSegs3(t) {
 }
 
 function drawTopFormula3(ctx, t) {
-  const fly = ease.inOutCubic(ramp(t, B3.s10 + 0.1, B3.s10 + 0.9));
+  const fly = ease.inOutCubic(ramp(t, B3.s18 + 0.1, B3.s18 + 0.9));
   const segs = topSegs3(t);
   const width = measureSegs(ctx, segs);
   const scale = lerp(1, TOP_SIZE / HEAD_SIZE, fly);
   const x = lerp(COL, W / 2 - (width * TOP_SIZE) / HEAD_SIZE / 2, fly);
   const y = lerp(HEADER_Y, TOP_Y, fly);
-  // 镜 11 开头升出去
-  const exit = ramp(t, B3.s11, B3.s11 + 0.3);
+  // 镜 19 开头升出去
+  const exit = ramp(t, B3.s19, B3.s19 + 0.3);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -110,7 +110,7 @@ function drawTopFormula3(ctx, t) {
 }
 const S_HALF3 = 15;
 
-// ---------- 镜 10：单棵树 ----------
+// ---------- 镜 18：单棵树 ----------
 
 // 节点上的字：按冻结模型第 1 棵树的真实分叉写
 function nodeLabels3() {
@@ -188,7 +188,7 @@ function drawBigTree3(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 10：400 棵小树和估对比例曲线 ----------
+// ---------- 镜 18：400 棵小树和估对比例曲线 ----------
 
 // 第 i 棵小树长出来的时刻：开头一棵一棵看得清，越往后越快
 function treeTime3(i) {
@@ -226,7 +226,7 @@ function smallTree3(ctx, x, y, color) {
 }
 
 function sceneExit3(t) {
-  return ease.inExpo(ramp(t, B3.s11, B3.s11 + 0.35));
+  return ease.inExpo(ramp(t, B3.s19, B3.s19 + 0.35));
 }
 
 function drawGrid3(ctx, t) {
@@ -279,17 +279,17 @@ function drawCurve3(ctx, t) {
   // 起点就是固定 k（0 棵树时人人都估成平均值），终点是树模型的成绩
   const [sx, sy] = curveXY3(0, DATA.curve[0][1]);
   const startLabel = [num((DATA.methods.fixed.hit_rate * 100).toFixed(1), 40, COLOR.dim), num("%", 24, COLOR.dim)];
-  pill(ctx, startLabel, sx + 70, sy + 50, B3.many + 0.55, B3.s11 + 1);
+  pill(ctx, startLabel, sx + 70, sy + 50, B3.many + 0.55, B3.s19 + 1);
   const last = DATA.curve[DATA.curve.length - 1];
   const [ex, ey] = curveXY3(last[0], last[1]);
   const endLabel = [num((DATA.methods.tree.hit_rate * 100).toFixed(1), 52, COLOR.acc), num("%", 30, COLOR.acc)];
-  pill(ctx, endLabel, ex - 50, ey - 50, B3.gridEnd, B3.s11 + 1);
+  pill(ctx, endLabel, ex - 50, ey - 50, B3.gridEnd, B3.s19 + 1);
   ctx.restore();
 }
 
-// ---------- 镜 11：五个来源拼成样本表 ----------
+// ---------- 镜 19：五个来源拼成样本表 ----------
 
-// 镜 11 的表铺满画面，五个来源的框正好盖在各自负责的列上面；镜 12 缩回中间，给“考试”和款数让位
+// 镜 19 的表铺满画面，五个来源的框正好盖在各自负责的列上面；镜 20 缩回中间，给“考试”和款数让位
 const WIDE3 = { x0: 160, x1: 1760, y0: 340, head: 70, y1: 860 };
 const NARROW3 = { x0: 700, x1: 1440, y0: 300, head: 64, y1: 820 };
 const GROUPS3 = ["年龄", "标签", "评测数", "好评率", "购买占比", "语言", "时长", "价格", "玩家数"];
@@ -305,7 +305,7 @@ const SOURCES3 = [
 
 // 表此刻的位置和 9 列的左右边：答案列比特征列宽一点，中间隔一道缝
 function table3(t) {
-  const k = ease.inOutCubic(ramp(t, B3.s12, B3.s12 + 0.6));
+  const k = ease.inOutCubic(ramp(t, B3.s20, B3.s20 + 0.6));
   const g = {};
   for (const key of ["x0", "x1", "y0", "head", "y1"]) g[key] = lerp(WIDE3[key], NARROW3[key], k);
   const gap = 18 * (g.x1 - g.x0) / (WIDE3.x1 - WIDE3.x0);
@@ -325,11 +325,11 @@ function bigCount3(n) {
 }
 
 function sourceAt3(src) {
-  return word(11, src.word) + (src.delay || 0);
+  return word(19, src.word) + (src.delay || 0);
 }
 
 function drawSources3(ctx, t, g) {
-  const exit = ease.inExpo(ramp(t, B3.s12, B3.s12 + 0.35));
+  const exit = ease.inExpo(ramp(t, B3.s20, B3.s20 + 0.35));
   if (exit >= 1) return;
   for (const src of SOURCES3) {
     const at = sourceAt3(src);
@@ -379,14 +379,14 @@ function fedAt3(gi) {
   return Infinity;
 }
 
-// 表的第 i 份（镜 12 横切成 5 份）此刻上下挪了多少
+// 表的第 i 份（镜 20 横切成 5 份）此刻上下挪了多少
 function sliceShift3(i, t) {
   const open = ease.outQuint(ramp(t, B3.cut, B3.cut + 0.45)) * (1 - ease.inOutCubic(ramp(t, B3.rejoin, B3.rejoin + 0.45)));
   // 第一份不动，免得挤进表头；往下每份多挪一点
   return i * 14 * open;
 }
 
-// 镜 12：考试的是第几份，轮流换一遍
+// 镜 20：考试的是第几份，轮流换一遍
 function testSlice3(t) {
   if (t < B3.rotate) return 0;
   const step = (B3.rejoin - B3.rotate) / 5;
@@ -394,12 +394,12 @@ function testSlice3(t) {
 }
 
 function drawTable3(ctx, t, g) {
-  const outline = ease.outQuint(ramp(t, B3.s11 + 0.2, B3.s11 + 0.9));
+  const outline = ease.outQuint(ramp(t, B3.s19 + 0.2, B3.s19 + 0.9));
   if (outline <= 0) return;
   const { x0, x1, y0, y1, head } = g;
   const bodyTop = y0 + head;
   const sliceH = (y1 - bodyTop) / 5;
-  const colFade = 1 - ramp(t, B3.s12, B3.s12 + 0.4);  // 镜 12 起各列的底色退掉，只看横切的 5 份
+  const colFade = 1 - ramp(t, B3.s20, B3.s20 + 0.4);  // 镜 20 起各列的底色退掉，只看横切的 5 份
 
   // 每组被来源填上：表头一格填色，整列从上往下刷一道底色
   g.cols.forEach((c, gi) => {
@@ -417,7 +417,7 @@ function drawTable3(ctx, t, g) {
     ctx.fillStyle = isAnswer ? COLOR.acc : `rgba(28,27,25,${0.12 + 0.75 * flash})`;
     ctx.fillRect(c.l + 3, y0 + 3, c.r - c.l - 6, (head - 6) * p);
     ctx.restore();
-    // 组名：缩到镜 12 的小表时退掉
+    // 组名：缩到镜 20 的小表时退掉
     const nameColor = isAnswer || flash > 0.5 ? COLOR.bgTop : COLOR.ink;
     ctx.save();
     ctx.globalAlpha = 1 - g.narrow;
@@ -425,7 +425,7 @@ function drawTable3(ctx, t, g) {
     ctx.restore();
   });
 
-  // 镜 12：5 份的底色。训练的淡黑，考试的朱红
+  // 镜 20：5 份的底色。训练的淡黑，考试的朱红
   const split = ramp(t, B3.cut, B3.cut + 0.3) * (1 - ramp(t, B3.rejoin, B3.rejoin + 0.3));
   if (split > 0) {
     const test = testSlice3(t);
@@ -459,7 +459,7 @@ function drawTable3(ctx, t, g) {
   // 列线：从表头往下长；答案列和特征之间的缝不画线
   g.cols.forEach((c, gi) => {
     if (gi === 0) return;
-    const p = ease.outQuint(ramp(t, B3.s11 + 0.35 + gi * 0.03, B3.s11 + 0.9 + gi * 0.03));
+    const p = ease.outQuint(ramp(t, B3.s19 + 0.35 + gi * 0.03, B3.s19 + 0.9 + gi * 0.03));
     if (gi !== ANSWER3) growLine(ctx, [[c.l, y0], [c.l, y1 + sliceShift3(4, t)]], p, { color: COLOR.line, width: 1.5, cap: "butt", alpha: colFade });
   });
   // 行线：念到“样本表”时从左往右扫出来，切开时跟着各自那一份走
@@ -490,12 +490,12 @@ function drawTable3(ctx, t, g) {
   box(g.cols[ANSWER3].l, x1, COLOR.acc);
   across(bodyTop + sliceShift3(0, t), outline, { color: COLOR.ink, width: 2.5, cap: "butt" });
 
-  // 念到“样本表”：表下方标出行数和列数，镜 12 切开前收起
+  // 念到“样本表”：表下方标出行数和列数，镜 20 切开前收起
   const size = [num(String(dotsM.length), 34), disp(" 行 × ", 26), num(String(DATA.features), 34), disp(" 列", 26)];
-  pill(ctx, size, (x0 + x1) / 2, y1 + 50, B3.table + 0.2, B3.s12);
+  pill(ctx, size, (x0 + x1) / 2, y1 + 50, B3.table + 0.2, B3.s20);
 }
 
-// 镜 12 最后：仍估错 3 倍以上的款数
+// 镜 20 最后：仍估错 3 倍以上的款数
 function drawOff3(ctx, t) {
   const segs = [num(String(DATA.off3), BIG, COLOR.acc), disp(" 款", 40, COLOR.acc)];
   const x = NARROW3.x1 + 50;
@@ -531,4 +531,4 @@ function drawPart3(ctx, chart, t) {
   drawTopFormula3(ctx, t);
 }
 
-PARTS.push({ first: 10, last: 12, prepare: preparePart3, draw: drawPart3 });
+PARTS.push({ first: 18, last: 20, prepare: preparePart3, draw: drawPart3 });
