@@ -1018,6 +1018,8 @@ $$
 | 随机森林（200 棵） | 0.723 | 43.1% | 比非树模型强，但仍不如梯度提升树 |
 | 梯度提升树（`HistGBDT`） | 0.699 | 46.2% | 误差最低、命中率最高，且原生支持缺失值 |
 
+对比图：`figures/model_comparison.png`，左边均方根误差、右边 ±30% 命中率，最下面的固定倍数作参照；临时脚本画的，没有对应的 `viz` 脚本。
+
 **参数比较**：`figures/tree_params.png`。
 
 - **上排三张**：横轴是树的数量，纵轴是均方根误差，每条线是一种参数取值。圆圈是默认参数的点（31 片叶子、100 棵、每片叶子至少 20 款，误差 0.704），灰带是它上下 0.005 的范围，星号是最后选定的点。
@@ -1388,6 +1390,7 @@ $$
 | 按评测数分档的 k 波动 | `figures/k_by_reviews.png`       | `python -m viz.k_by_reviews`       | 3、4.1     | 已画 |
 | 三种方法对比          | `figures/method_comparison.png`  | `python -m viz.method_comparison`  | 8.4        | 已画 |
 | 树模型参数比较        | `figures/tree_params.png`        | `python -m viz.tree_params`        | 8.4        | 已画 |
+| 多模型对比（备用）    | `figures/model_comparison.png`   | 临时脚本，未入库                   | 8.4        | 已画 |
 | 特征重要性            | `figures/feature_importance.png` | `python -m viz.feature_importance` | 9          | 已画 |
 | 信号 B 拟合           | `figures/signal_b_fit.png`        | `python -m viz.signal_b_fit`        | 10.1       | 已画 |
 | 信号 A、B 对比        | `figures/signal_b_comparison.png` | `python -m viz.signal_b_comparison` | 10.5       | 已画 |
