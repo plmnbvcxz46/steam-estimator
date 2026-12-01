@@ -265,27 +265,14 @@ function buildSfx(cues, sounds, offset, secs, outPath) {
   writeWav(outPath, track);
 }
 
-// 三条轨相加：配音（已统一响度）、音效、背景音乐。不再整体调响度，免得音效一响把配音压下去；
+// 两条轨相加：配音（已统一响度）、音效。不再整体调响度，免得音效一响把配音压下去；
 // 最后用限幅器兜底，峰值不超过 -1.5 dB。
-// 背景音乐：从全片第 from 秒对应的位置接着放（不够长就循环），先统一到 music.lufs，
-// 有人声时再自动压低一截（侧链压缩：用配音的音量去控制音乐的音量），开头淡入、结尾淡出
-async function mixAll(voiceWav, sfxWav, music, from, secs, outPath) {
-  const args = ["-y", "-loglevel", "error", "-i", voiceWav, "-i", sfxWav];
+async function mixAll(voiceWav, sfxWav, outPath) {
   const stereo = "aformat=sample_rates=48000:channel_layouts=stereo";
-  let graph = `[0:a]${stereo},asplit=2[voice][key];[1:a]${stereo}[sfx];`;
-  if (music) {
-    args.push("-stream_loop", "-1", "-i", join(HERE, music.file));
-    const fadeIn = from === 0 ? "afade=t=in:d=1.5," : "";
-    graph += `[2:a]${stereo},loudnorm=I=${music.lufs}:TP=-6,aresample=48000,` +
-      `atrim=start=${from.toFixed(3)}:duration=${secs.toFixed(3)},asetpts=PTS-STARTPTS,` +
-      `${fadeIn}afade=t=out:st=${Math.max(0, secs - 2.5).toFixed(3)}:d=2.5[bed];` +
-      `[bed][key]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=500[music];` +
-      `[voice][sfx][music]amix=inputs=3:normalize=0:duration=first`;
-  } else {
-    graph += `[key]anullsink;[voice][sfx]amix=inputs=2:normalize=0:duration=first`;
-  }
-  graph += ",alimiter=limit=0.84:level=false[out]";
-  await run("ffmpeg", [...args, "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_s16le", outPath]);
+  const graph = `[0:a]${stereo}[voice];[1:a]${stereo}[sfx];` +
+    `[voice][sfx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.84:level=false[out]`;
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", voiceWav, "-i", sfxWav,
+    "-filter_complex", graph, "-map", "[out]", "-c:a", "pcm_s16le", outPath]);
 }
 
 // 画面原样拷过去，只加一条声音
@@ -366,16 +353,16 @@ if (process.argv.includes("--beats")) {
     // 音效：取落在这几镜里的，时刻是无穷大（这次没发生的动作）的跳过
     const from = chosen[0].start;
     const secs = chosen.reduce((sum, s) => sum + s.secs, 0);
-    const { cues, sounds, music } = await page.evaluate(() => ({ cues: soundCues(), sounds: SOUNDS, music: MUSIC }));
+    const { cues, sounds } = await page.evaluate(() => ({ cues: soundCues(), sounds: SOUNDS }));
     // 写错了动作名会得到 undefined/NaN，直接报错；Infinity 是这次没发生的动作，跳过
     const bad = cues.filter((c) => typeof c.t !== "number" || Number.isNaN(c.t));
     if (bad.length) throw new Error(`sfx.js 里有 ${bad.length} 个音效的时刻不是数：${JSON.stringify(bad)}`);
     const inRange = cues.filter((c) => Number.isFinite(c.t) && c.t >= from && c.t < from + secs);
-    console.log(`音效 ${inRange.length} 个，背景音乐 ${music ? music.file : "无"}`);
+    console.log(`音效 ${inRange.length} 个`);
     const sfx = join(buildDir, `${name}_sfx.wav`);
     const mixed = join(buildDir, `${name}_mix.wav`);
     buildSfx(inRange, sounds, from, secs, sfx);
-    await mixAll(wav, sfx, music, from, secs, mixed);
+    await mixAll(wav, sfx, mixed);
     await mux(silent, mixed, final);
     for (const f of [silent, wav, mixed]) unlinkSync(f);
     if (!process.argv.includes("--keep-sfx")) unlinkSync(sfx);

@@ -23,10 +23,7 @@ const SOUNDS = {
   riser: null,
 };
 
-// 背景音乐：整片从头铺到尾，不够长就循环。lufs 是没有人声时的响度，有人声时还会自动再压低一截。
-// 成片不用（agy 对比过：教室里人声清楚最要紧，音效已经撑起节奏）；要试就 --eval "MUSIC = {...}"
-let MUSIC = null;
-const MUSIC_TRIED = { file: "music/in-the-lobby.ogg", lufs: -26 };
+// 背景音乐试过 4 首，成片不用（agy 对比过：教室里人声清楚最要紧，音效已经撑起节奏），已从仓库删除。
 
 // 返回 [{ t: 画面动作的时刻, sound: 声音名, dur: 只放前几秒（可省） }]
 function soundCues() {
