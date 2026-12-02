@@ -1,18 +1,18 @@
-// 第三段：树模型、训练数据与检验（镜 10–12）
-// 镜 10：第二段的画面推远淡出，树模型的公式飞到顶上；画出冻结模型真正的第 1 棵树，
+// 第四段：树模型、训练数据与检验（镜 19–21）
+// 镜 19：第三段的画面推远淡出，树模型的公式飞到顶上；画出冻结模型真正的第 1 棵树，
 //        再缩成 400 棵小树里的第一棵，右边一条曲线跟着树数涨：估对比例从固定 k 的 26.1% 涨到 46.3%。
-// 镜 11：先画出空的样本表（8 组特征加一列答案），五个来源依次弹出在各自负责的列上方，
+// 镜 20：先画出空的样本表（8 组特征加一列答案），五个来源依次弹出在各自负责的列上方，
 //        连线落进去，这几列填上；最后标出行数、列数。
-// 镜 12：样本表横切成 5 份，考试的那一份轮流换一遍；合回去，右边亮出仍估错 3 倍以上的款数。
+// 镜 21：样本表横切成 5 份，考试的那一份轮流换一遍；合回去，右边亮出仍估错 3 倍以上的款数。
 // 变量都带 3 结尾，不和前两段重名。
 
 let B3 = null;
-let layer3 = null;  // 第二段的画面先画在这一层，整层推远淡出
+let layer3 = null;  // 第三段的画面先画在这一层，整层推远淡出
 
 const TOP_Y = 150;      // 公式停在顶上的基线
 const TOP_SIZE = 60;
 
-// 镜 10 的大树（画面正中），节点位置是屏幕坐标
+// 镜 19 的大树（画面正中），节点位置是屏幕坐标
 const TREE3 = {
   root: { x: 960, y: 360 },
   left: { x: 640, y: 560 },
@@ -30,35 +30,42 @@ function preparePart3(data) {
   layer3.width = W;
   layer3.height = H;
   B3 = buildBeats3();
-  B2.handoff = B3.s10;
+  B2.handoff = B3.s19;
 }
 
 function buildBeats3() {
-  const b = { s10: shot(10).start, s11: shot(11).start, s12: shot(12).start };
-  // 镜 10
-  b.tree = word(10, "单棵树");
-  b.price = word(10, "价格");
-  b.age = word(10, "上架时间");
-  b.split = word(10, "逐层分叉");
-  b.many = word(10, "四百棵树");
-  b.grow = word(10, "一棵接一棵");
-  b.fix = word(10, "修补");
-  b.gridEnd = word(10, "前序误差", "end");  // 400 棵在念完“前序误差”时长齐
-  // 镜 11
-  b.groups = word(11, "八组特征");
-  b.table = word(11, "样本表");
-  // 镜 12
-  b.cut = word(12, "分五份");
-  b.rotate = word(12, "轮流");
-  b.rejoin = word(12, "即便如此");
-  b.off = word(12, "估错");
+  const b = { s19: shot(19).start, s20: shot(20).start, s21: shot(21).start };
+  // 镜 19
+  b.tree = word(19, "单棵树");
+  b.price = word(19, "价格");
+  b.age = word(19, "上架时间");
+  b.split = word(19, "逐层分叉");
+  b.many = word(19, "四百棵树");
+  b.grow = word(19, "一棵接一棵");
+  b.fix = word(19, "修补");
+  b.gridEnd = word(19, "前序误差", "end");  // 400 棵在念完“前序误差”时长齐
+  // 镜 20
+  b.groups = word(20, "八组特征");
+  b.table = word(20, "样本表");
+  // 镜 21：分折的代码和演示。前 20 行按打乱后的名次发折号，整列比较出布尔值，取反，筛出训练和考试的行
+  b.cv = word(21, "五折交叉验证");
+  b.shuffle = word(21, "打乱");
+  b.mod = word(21, "取余");
+  b.compare = word(21, "整列比较");
+  b.invert = word(21, "取反");
+  b.filter = word(21, "筛出");
+  b.rejoin = word(21, "即便如此");
+  b.off = word(21, "估错");
+  // 筛出第 0 折之后，时间够的话再换几折：比较的数换掉，真假整列刷新，行重新分组
+  b.cycle = [];
+  for (let f = 1, at = b.filter + 1.3; f < 5 && at + 0.6 < b.rejoin; f++, at += 0.8) b.cycle.push({ at, fold: f });
   return b;
 }
 
-// ---------- 镜 10：第二段推远淡出，公式飞到顶上 ----------
+// ---------- 镜 19：第三段推远淡出，公式飞到顶上 ----------
 
 function drawHandoff3(ctx, t) {
-  const p = ease.inOutCubic(ramp(t, B3.s10, B3.s10 + 0.7));
+  const p = ease.inOutCubic(ramp(t, B3.s19, B3.s19 + 0.7));
   if (p >= 1) return;
   const g = layer3.getContext("2d");
   g.clearRect(0, 0, W, H);
@@ -81,7 +88,7 @@ function drawHandoff3(ctx, t) {
 function topSegs3(t) {
   const S = HEAD_SIZE;
   const one = t >= B3.tree && t < B3.grow ? COLOR.acc : COLOR.ink;
-  // 刚从第二段接过来时“树₄₀₀”还是朱红，开始画单棵树时才变黑
+  // 刚从第三段接过来时“树₄₀₀”还是朱红，开始画单棵树时才变黑
   const last = t < B3.tree || t >= B3.gridEnd - 0.1 ? COLOR.acc : COLOR.ink;
   const sub = (text, color) => ({ ...num(text, S * 0.6, color), dy: S * 0.18 });
   return [num("ln ", S), disp("k", S), num(" = ", S), disp("树", S, one), sub("1", one), num(" + ", S),
@@ -89,14 +96,14 @@ function topSegs3(t) {
 }
 
 function drawTopFormula3(ctx, t) {
-  const fly = ease.inOutCubic(ramp(t, B3.s10 + 0.1, B3.s10 + 0.9));
+  const fly = ease.inOutCubic(ramp(t, B3.s19 + 0.1, B3.s19 + 0.9));
   const segs = topSegs3(t);
   const width = measureSegs(ctx, segs);
   const scale = lerp(1, TOP_SIZE / HEAD_SIZE, fly);
   const x = lerp(COL, W / 2 - (width * TOP_SIZE) / HEAD_SIZE / 2, fly);
   const y = lerp(HEADER_Y, TOP_Y, fly);
-  // 镜 11 开头升出去
-  const exit = ramp(t, B3.s11, B3.s11 + 0.3);
+  // 镜 20 开头升出去
+  const exit = ramp(t, B3.s20, B3.s20 + 0.3);
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -110,7 +117,7 @@ function drawTopFormula3(ctx, t) {
 }
 const S_HALF3 = 15;
 
-// ---------- 镜 10：单棵树 ----------
+// ---------- 镜 19：单棵树 ----------
 
 // 节点上的字：按冻结模型第 1 棵树的真实分叉写
 function nodeLabels3() {
@@ -188,7 +195,7 @@ function drawBigTree3(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 10：400 棵小树和估对比例曲线 ----------
+// ---------- 镜 19：400 棵小树和估对比例曲线 ----------
 
 // 第 i 棵小树长出来的时刻：开头一棵一棵看得清，越往后越快
 function treeTime3(i) {
@@ -226,7 +233,7 @@ function smallTree3(ctx, x, y, color) {
 }
 
 function sceneExit3(t) {
-  return ease.inExpo(ramp(t, B3.s11, B3.s11 + 0.35));
+  return ease.inExpo(ramp(t, B3.s20, B3.s20 + 0.35));
 }
 
 function drawGrid3(ctx, t) {
@@ -279,19 +286,22 @@ function drawCurve3(ctx, t) {
   // 起点就是固定 k（0 棵树时人人都估成平均值），终点是树模型的成绩
   const [sx, sy] = curveXY3(0, DATA.curve[0][1]);
   const startLabel = [num((DATA.methods.fixed.hit_rate * 100).toFixed(1), 40, COLOR.dim), num("%", 24, COLOR.dim)];
-  pill(ctx, startLabel, sx + 70, sy + 50, B3.many + 0.55, B3.s11 + 1);
+  pill(ctx, startLabel, sx + 70, sy + 50, B3.many + 0.55, B3.s20 + 1);
   const last = DATA.curve[DATA.curve.length - 1];
   const [ex, ey] = curveXY3(last[0], last[1]);
   const endLabel = [num((DATA.methods.tree.hit_rate * 100).toFixed(1), 52, COLOR.acc), num("%", 30, COLOR.acc)];
-  pill(ctx, endLabel, ex - 50, ey - 50, B3.gridEnd, B3.s11 + 1);
+  pill(ctx, endLabel, ex - 50, ey - 50, B3.gridEnd, B3.s20 + 1);
   ctx.restore();
 }
 
-// ---------- 镜 11：五个来源拼成样本表 ----------
+// ---------- 镜 20：五个来源拼成样本表 ----------
 
-// 镜 11 的表铺满画面，五个来源的框正好盖在各自负责的列上面；镜 12 缩回中间，给“考试”和款数让位
+// 镜 20 的表铺满画面，五个来源的框正好盖在各自负责的列上面；
+// 镜 21 先缩到右边（DEMO3），左边放代码、表左边加折号和真假两列；念到“即便如此”再回到中间（NARROW3），给款数让位
 const WIDE3 = { x0: 160, x1: 1760, y0: 340, head: 70, y1: 860 };
+const DEMO3 = { x0: 1270, x1: 1770, y0: 190, head: 64, y1: 900 };
 const NARROW3 = { x0: 700, x1: 1440, y0: 300, head: 64, y1: 820 };
+const ROWS3 = 20;  // 表身画 20 行，就是样本表的前 20 款
 const GROUPS3 = ["年龄", "标签", "评测数", "好评率", "购买占比", "语言", "时长", "价格", "玩家数"];
 const ANSWER3 = 8;  // 第 9 列是答案，和前面 8 组特征隔开
 // 每个来源：念到哪个词出来、负责哪几组、爬回多少（export_data.py 的 sources）、单位
@@ -305,9 +315,10 @@ const SOURCES3 = [
 
 // 表此刻的位置和 9 列的左右边：答案列比特征列宽一点，中间隔一道缝
 function table3(t) {
-  const k = ease.inOutCubic(ramp(t, B3.s12, B3.s12 + 0.6));
+  const k = ease.inOutCubic(ramp(t, B3.s21, B3.s21 + 0.6));
+  const back = ease.inOutCubic(ramp(t, B3.rejoin, B3.rejoin + 0.6));
   const g = {};
-  for (const key of ["x0", "x1", "y0", "head", "y1"]) g[key] = lerp(WIDE3[key], NARROW3[key], k);
+  for (const key of ["x0", "x1", "y0", "head", "y1"]) g[key] = lerp(lerp(WIDE3[key], DEMO3[key], k), NARROW3[key], back);
   const gap = 18 * (g.x1 - g.x0) / (WIDE3.x1 - WIDE3.x0);
   const fw = (g.x1 - g.x0 - gap) / 9.2;
   g.cols = [];
@@ -325,11 +336,11 @@ function bigCount3(n) {
 }
 
 function sourceAt3(src) {
-  return word(11, src.word) + (src.delay || 0);
+  return word(20, src.word) + (src.delay || 0);
 }
 
 function drawSources3(ctx, t, g) {
-  const exit = ease.inExpo(ramp(t, B3.s12, B3.s12 + 0.35));
+  const exit = ease.inExpo(ramp(t, B3.s21, B3.s21 + 0.35));
   if (exit >= 1) return;
   for (const src of SOURCES3) {
     const at = sourceAt3(src);
@@ -379,27 +390,173 @@ function fedAt3(gi) {
   return Infinity;
 }
 
-// 表的第 i 份（镜 12 横切成 5 份）此刻上下挪了多少
-function sliceShift3(i, t) {
-  const open = ease.outQuint(ramp(t, B3.cut, B3.cut + 0.45)) * (1 - ease.inOutCubic(ramp(t, B3.rejoin, B3.rejoin + 0.45)));
-  // 第一份不动，免得挤进表头；往下每份多挪一点
-  return i * 14 * open;
+// ---------- 镜 21：分折 ----------
+
+// 镜 21 的代码：发折号是 evaluation.py 的 make_folds，按折取行是 baselines.py 的五折循环
+const FOLD_CODE3 = {
+  x: 90, y: 330, w: 820, maxSize: 26, flat: true,
+  file: "analysis/evaluation.py · analysis/baselines.py",
+  lines: [
+    "shuffled = rng.permutation(n_samples)",
+    "folds = np.empty(n_samples, dtype=int)",
+    "folds[shuffled] = np.arange(n_samples) % N_FOLDS",
+    "…",
+    "for fold in range(N_FOLDS):",
+    "    is_test = folds == fold",
+    "    train_inputs = inputs[~is_test]",
+    "    test_inputs = inputs[is_test]",
+  ],
+};
+
+function drawFoldCode3(ctx, t) {
+  drawCodePanel(ctx, {
+    ...FOLD_CODE3, enter: B3.s21 + 0.6, exit: B3.rejoin,
+    marks: [
+      { at: B3.shuffle, lines: [0] },
+      { at: B3.mod, lines: [1, 2] },
+      { at: B3.compare, lines: [5] },
+      { at: B3.invert, lines: [6] },
+      { at: B3.filter, lines: [6, 7] },
+    ],
+  }, t);
 }
 
-// 镜 12：考试的是第几份，轮流换一遍
-function testSlice3(t) {
-  if (t < B3.rotate) return 0;
-  const step = (B3.rejoin - B3.rotate) / 5;
-  return Math.min(4, Math.floor((t - B3.rotate) / step));
+// 此刻拿第几折当考题：筛出时是第 0 折，之后按 B3.cycle 换
+function foldNow3(t) {
+  let f = 0;
+  for (const c of B3.cycle) if (t >= c.at) f = c.fold;
+  return f;
+}
+
+// 第 fold 折当考题时，第 r 行排在第几个位置：训练的行按原顺序在上，考试的行在下
+function slotFor3(r, fold) {
+  const folds = DATA.code.fold_demo.folds;
+  const train = [];
+  const test = [];
+  for (let i = 0; i < ROWS3; i++) (folds[i] === fold ? test : train).push(i);
+  return [...train, ...test].indexOf(r);
+}
+
+// 第 r 行此刻画在第几个位置（可以是小数，正在挪）。筛出时按第 0 折分组，换折时重新分组，“即便如此”时回原位
+function slot3(r, t) {
+  let cur = r;
+  const moves = [{ at: B3.filter, to: slotFor3(r, 0) }, ...B3.cycle.map((c) => ({ at: c.at, to: slotFor3(r, c.fold) })), { at: B3.rejoin, to: r }];
+  for (const m of moves) cur = lerp(cur, m.to, ease.inOutCubic(ramp(t, m.at, m.at + 0.45)));
+  return cur;
+}
+
+// 表身的行：打乱时按名次先后闪一下；比较之后考试的行朱红，取反之后训练的行淡黑
+function drawFoldRows3(ctx, t, g) {
+  if (t < B3.s21) return;
+  const { folds, order } = DATA.code.fold_demo;
+  const bodyTop = g.y0 + g.head;
+  const rowH = (g.y1 - bodyTop) / ROWS3;
+  const fade = 1 - ramp(t, B3.rejoin, B3.rejoin + 0.4);
+  const fold = foldNow3(t);
+  const segs = [[g.x0, g.cols[7].r], [g.cols[ANSWER3].l, g.x1]];
+  for (let r = 0; r < ROWS3; r++) {
+    const y = bodyTop + slot3(r, t) * rowH;
+    const rank = order.indexOf(r);
+    const flash = Math.max(kick(t, B3.shuffle + rank * 0.05), kick(t, B3.mod + rank * 0.06)) * 0.5;
+    const isTest = folds[r] === fold;
+    const shown = ramp(t, B3.compare + r * 0.04, B3.compare + r * 0.04 + 0.2);
+    let fill = null;
+    let alpha = 0;
+    if (isTest) { fill = COLOR.accFill; alpha = shown; }
+    else if (t >= B3.invert) { fill = "rgba(28,27,25,0.08)"; alpha = ramp(t, B3.invert + r * 0.02, B3.invert + r * 0.02 + 0.25); }
+    ctx.save();
+    for (const [a, b] of segs) {
+      if (fill) {
+        ctx.globalAlpha = alpha * fade;
+        ctx.fillStyle = fill;
+        ctx.fillRect(a, y, b - a, rowH);
+      }
+      if (flash > 0.01) {
+        ctx.globalAlpha = flash;
+        ctx.fillStyle = "rgba(28,27,25,0.25)";
+        ctx.fillRect(a, y, b - a, rowH);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+// 表左边的两列：folds（折号）、is_test（真假）。都画在行的位置上，跟着行挪
+function drawFoldColumns3(ctx, t, g) {
+  if (t < B3.s21 + 0.6) return;
+  const { folds, order } = DATA.code.fold_demo;
+  const bodyTop = g.y0 + g.head;
+  const rowH = (g.y1 - bodyTop) / ROWS3;
+  const out = ramp(t, B3.rejoin, B3.rejoin + 0.3);
+  if (out >= 1) return;
+  const foldX = g.x0 - 200;
+  const boolX = g.x0 - 80;
+  const size = Math.min(22, rowH * 0.66);
+  const fold = foldNow3(t);
+  const inverted = t >= B3.invert;
+  const headY = g.y0 + g.head / 2 + 8;
+
+  ctx.save();
+  ctx.globalAlpha = 1 - out;
+  // 表头：folds 在念到“取余”前出来；is_test 在“整列比较”时出来，取反后变成 ~is_test
+  riseSegs(ctx, [mono("folds", 22, COLOR.ink)], foldX, headY, ramp(t, B3.mod - 0.4, B3.mod), 0, "center");
+  const name = inverted ? "~is_test" : "is_test";
+  riseSegs(ctx, [mono(name, 22, inverted ? COLOR.acc : COLOR.ink)], boolX, headY, ramp(t, B3.compare - 0.3, B3.compare), 0, "center");
+  // 比较的那个数：“== 0”，换折时跟着换
+  riseSegs(ctx, [mono("== " + fold, 22, COLOR.acc)], boolX, g.y0 - 16, ramp(t, B3.compare - 0.3, B3.compare), 0, "center");
+  growLine(ctx, [[foldX - 50, g.y0 + g.head], [boolX + 52, g.y0 + g.head]], ease.outQuint(ramp(t, B3.mod - 0.4, B3.mod + 0.2)), { color: COLOR.ink, width: 2.5, cap: "butt" });
+
+  for (let r = 0; r < ROWS3; r++) {
+    const y = bodyTop + (slot3(r, t) + 0.5) * rowH + size * 0.36;
+    // 折号：按打乱后的名次先后一个个发下来
+    const rank = order.indexOf(r);
+    const at = B3.mod + rank * 0.06;
+    const digit = ramp(t, at, at + 0.25);
+    if (digit > 0) {
+      const s = 0.7 + 0.3 * spring(t - at, 3.2, 0.5);
+      ctx.save();
+      ctx.translate(foldX, y);
+      ctx.scale(s, s);
+      riseSegs(ctx, [mono(String(folds[r]), size, folds[r] === fold && t >= B3.compare ? COLOR.acc : COLOR.ink)], 0, 0, digit, 0, "center");
+      ctx.restore();
+    }
+    // 真假：念到“整列比较”从上往下扫出；取反、换折时翻一下（竖直方向压扁再展开）
+    const sweep = B3.compare + r * 0.04;
+    if (t < sweep) continue;
+    const value = (folds[r] === fold) !== inverted;
+    let flip = ramp(t, sweep, sweep + 0.2);
+    for (const c of [B3.invert + r * 0.02, ...B3.cycle.map((x) => x.at + r * 0.015)]) {
+      if (t >= c && t < c + 0.25) flip = Math.min(flip, Math.abs(ramp(t, c, c + 0.25) * 2 - 1));
+    }
+    const text = value ? "True" : "False";
+    ctx.save();
+    ctx.translate(boolX, y - size * 0.36);
+    ctx.scale(1, Math.max(0.02, flip));
+    ctx.translate(0, size * 0.36);
+    const seg = [mono(text, size, value ? COLOR.acc : COLOR.dim)];
+    drawSegs(ctx, seg, -measureSegs(ctx, seg) / 2, 0);
+    ctx.restore();
+  }
+
+  // 筛出之后表右边标出两组：上面训练、下面考试
+  const split = ramp(t, B3.filter + 0.3, B3.filter + 0.6);
+  if (split > 0) {
+    const nTest = folds.filter((f) => f === fold).length;
+    const cut = bodyTop + (ROWS3 - nTest) * rowH;
+    growLine(ctx, [[g.x0, cut], [g.cols[7].r, cut]], split, { color: COLOR.acc, width: 3, cap: "butt" });
+    riseSegs(ctx, [disp("训练", 26, COLOR.dim)], g.x1 + 14, bodyTop + (ROWS3 - nTest) * rowH / 2 + 9, split);
+    riseSegs(ctx, [disp("考试", 26, COLOR.acc)], g.x1 + 14, cut + nTest * rowH / 2 + 9, split);
+  }
+  ctx.restore();
 }
 
 function drawTable3(ctx, t, g) {
-  const outline = ease.outQuint(ramp(t, B3.s11 + 0.2, B3.s11 + 0.9));
+  const outline = ease.outQuint(ramp(t, B3.s20 + 0.2, B3.s20 + 0.9));
   if (outline <= 0) return;
   const { x0, x1, y0, y1, head } = g;
   const bodyTop = y0 + head;
   const sliceH = (y1 - bodyTop) / 5;
-  const colFade = 1 - ramp(t, B3.s12, B3.s12 + 0.4);  // 镜 12 起各列的底色退掉，只看横切的 5 份
+  const colFade = 1 - ramp(t, B3.s21, B3.s21 + 0.4);  // 镜 21 起各列的底色退掉，只看横切的 5 份
 
   // 每组被来源填上：表头一格填色，整列从上往下刷一道底色
   g.cols.forEach((c, gi) => {
@@ -417,7 +574,7 @@ function drawTable3(ctx, t, g) {
     ctx.fillStyle = isAnswer ? COLOR.acc : `rgba(28,27,25,${0.12 + 0.75 * flash})`;
     ctx.fillRect(c.l + 3, y0 + 3, c.r - c.l - 6, (head - 6) * p);
     ctx.restore();
-    // 组名：缩到镜 12 的小表时退掉
+    // 组名：缩到镜 21 的小表时退掉
     const nameColor = isAnswer || flash > 0.5 ? COLOR.bgTop : COLOR.ink;
     ctx.save();
     ctx.globalAlpha = 1 - g.narrow;
@@ -425,48 +582,20 @@ function drawTable3(ctx, t, g) {
     ctx.restore();
   });
 
-  // 镜 12：5 份的底色。训练的淡黑，考试的朱红
-  const split = ramp(t, B3.cut, B3.cut + 0.3) * (1 - ramp(t, B3.rejoin, B3.rejoin + 0.3));
-  if (split > 0) {
-    const test = testSlice3(t);
-    for (let i = 0; i < 5; i++) {
-      const top = bodyTop + i * sliceH + sliceShift3(i, t);
-      const isTest = i === test && t >= B3.rotate;
-      ctx.save();
-      ctx.globalAlpha = split;
-      ctx.fillStyle = isTest ? COLOR.accFill : "rgba(28,27,25,0.07)";
-      for (const [a, b] of [[x0, g.cols[7].r], [g.cols[ANSWER3].l, x1]]) {
-        ctx.fillRect(a, top, b - a, sliceH);
-        if (isTest) {
-          ctx.strokeStyle = COLOR.acc;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(a, top, b - a, sliceH);
-        }
-      }
-      ctx.restore();
-    }
-    // “考试”跟着朱红的那一份走，“训练”标在表的左边
-    if (t >= B3.rotate) {
-      const top = bodyTop + test * sliceH + sliceShift3(test, t);
-      ctx.save();
-      ctx.globalAlpha = split;
-      riseSegs(ctx, [disp("考试", 30, COLOR.acc)], x1 + 24, top + sliceH / 2 + 11, ramp(t, B3.rotate, B3.rotate + 0.3));
-      riseSegs(ctx, [disp("训练", 30, COLOR.dim)], x0 - 24, bodyTop + (y1 - bodyTop) / 2 + 11, ramp(t, B3.rotate + 0.1, B3.rotate + 0.4), 0, "right");
-      ctx.restore();
-    }
-  }
+  // 镜 21：分折演示的行底色，画在线的下面
+  drawFoldRows3(ctx, t, g);
 
   // 列线：从表头往下长；答案列和特征之间的缝不画线
   g.cols.forEach((c, gi) => {
     if (gi === 0) return;
-    const p = ease.outQuint(ramp(t, B3.s11 + 0.35 + gi * 0.03, B3.s11 + 0.9 + gi * 0.03));
-    if (gi !== ANSWER3) growLine(ctx, [[c.l, y0], [c.l, y1 + sliceShift3(4, t)]], p, { color: COLOR.line, width: 1.5, cap: "butt", alpha: colFade });
+    const p = ease.outQuint(ramp(t, B3.s20 + 0.35 + gi * 0.03, B3.s20 + 0.9 + gi * 0.03));
+    if (gi !== ANSWER3) growLine(ctx, [[c.l, y0], [c.l, y1]], p, { color: COLOR.line, width: 1.5, cap: "butt", alpha: colFade });
   });
   // 行线：念到“样本表”时从左往右扫出来，切开时跟着各自那一份走
-  for (let r = 1; r < 20; r++) {
-    if (r % 4 === 0) continue;
-    const i = Math.floor(r / 4);
-    const y = bodyTop + r * (sliceH / 4) + sliceShift3(i, t);
+  // 镜 20 每 4 行一道深线（表看着有分量）；镜 21 要按行演示，深线退成和别的行线一样
+  for (let r = 1; r < ROWS3; r++) {
+    if (r % 4 === 0 && t < B3.s21) continue;
+    const y = bodyTop + r * (sliceH / 4);
     const p = ease.outQuint(ramp(t, B3.table + r * 0.02, B3.table + 0.5 + r * 0.02));
     for (const [a, b] of [[x0, g.cols[7].r], [g.cols[ANSWER3].l, x1]]) {
       growLine(ctx, [[a, y], [b, y]], p, { color: COLOR.line, width: 1.5, cap: "butt" });
@@ -477,25 +606,24 @@ function drawTable3(ctx, t, g) {
     growLine(ctx, [[x0, y], [g.cols[7].r, y]], p, style);
     growLine(ctx, [[g.cols[ANSWER3].l, y], [x1, y]], p, style);
   };
-  for (let i = 0; i < 5; i++) {
-    const top = bodyTop + i * sliceH + sliceShift3(i, t);
-    if (i > 0) across(top, ramp(t, B3.table, B3.table + 0.5), { color: COLOR.ink, width: 2, cap: "butt", alpha: 0.35 + 0.25 * split });
-    if (i < 4 && split > 0) across(top + sliceH, 1, { color: COLOR.ink, width: 2, cap: "butt", alpha: 0.6 * split });
+  const heavy = 1 - ramp(t, B3.s21, B3.s21 + 0.6);
+  for (let i = 1; i < 5; i++) {
+    if (heavy > 0) across(bodyTop + i * sliceH, ramp(t, B3.table, B3.table + 0.5), { color: COLOR.ink, width: 2, cap: "butt", alpha: 0.35 * heavy });
   }
 
   // 外框：特征 8 组一个框，答案列单独一个框
-  const last = y1 + sliceShift3(4, t);
+  const last = y1;
   const box = (a, b, color) => growLine(ctx, [[a, y0], [b, y0], [b, last], [a, last], [a, y0]], outline, { color, width: 3 });
   box(x0, g.cols[7].r, COLOR.ink);
   box(g.cols[ANSWER3].l, x1, COLOR.acc);
-  across(bodyTop + sliceShift3(0, t), outline, { color: COLOR.ink, width: 2.5, cap: "butt" });
+  across(bodyTop, outline, { color: COLOR.ink, width: 2.5, cap: "butt" });
 
-  // 念到“样本表”：表下方标出行数和列数，镜 12 切开前收起
+  // 念到“样本表”：表下方标出行数和列数，镜 21 切开前收起
   const size = [num(String(dotsM.length), 34), disp(" 行 × ", 26), num(String(DATA.features), 34), disp(" 列", 26)];
-  pill(ctx, size, (x0 + x1) / 2, y1 + 50, B3.table + 0.2, B3.s12);
+  pill(ctx, size, (x0 + x1) / 2, y1 + 50, B3.table + 0.2, B3.s21);
 }
 
-// 镜 12 最后：仍估错 3 倍以上的款数
+// 镜 21 最后：仍估错 3 倍以上的款数
 function drawOff3(ctx, t) {
   const segs = [num(String(DATA.off3), BIG, COLOR.acc), disp(" 款", 40, COLOR.acc)];
   const x = NARROW3.x1 + 50;
@@ -526,9 +654,11 @@ function drawPart3(ctx, chart, t) {
   const table = table3(t);
   drawSources3(ctx, t, table);
   drawTable3(ctx, t, table);
+  drawFoldColumns3(ctx, t, table);
   drawOff3(ctx, t);
   ctx.restore();
+  drawFoldCode3(ctx, t);
   drawTopFormula3(ctx, t);
 }
 
-PARTS.push({ first: 10, last: 12, prepare: preparePart3, draw: drawPart3 });
+PARTS.push({ first: 19, last: 21, prepare: preparePart3, draw: drawPart3 });

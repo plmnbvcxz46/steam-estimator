@@ -8,7 +8,7 @@
 //   node video/tools/render.mjs <构建目录> <首镜>-<末镜> --audio              不重录画面，用 shots/ 里已有的镜重新配声音（配音 + sfx.js 里的音效）
 //   加 --keep-sfx 留下单独的音效轨 film_a-b_sfx.wav，核对音效时刻用
 //   以上都可以加 --eval "<代码>"，打开页面后先执行，出样品切换画法用
-// 构建目录里要先有 data.json（export_data.py 导出）和 fonts/（NotoSansSC.ttf、Inter.ttf）。
+// 构建目录里要先有 data.json（export_data.py 导出）和 fonts/（NotoSansSC.ttf、Inter.ttf、JetBrainsMonoNL-Medium.ttf）。
 // 有 voice/（voice.py 合成）时按配音排时间、成片带声音；没有就按估算的语速排、成片无声。
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from "node:fs";
@@ -30,9 +30,10 @@ const FPS = 60;
 // 没有就按语速估每个字什么时候念到，先排画面用。
 const RATE = 4.2;  // 估算用：每秒念几个“字”，约每分钟 250 字
 
-// 每镜在旁白前后留的时间（秒），给画面动作让出空间。没写的用默认值
-const LEAD = { default: 0.35, 2: 1.1, 4: 0.7, 5: 0.8, 6: 0.5, 7: 0.6, 10: 1.0, 13: 0.9, 14: 0.9, 16: 0.8, 17: 0.8, 18: 1.1, 22: 0.7, 23: 0.8, 24: 0.9, 25: 0.9, 26: 0.9, 27: 0.6 };   // 开口前
-const EXTRA = { default: 0.35, 1: 1.6, 5: 0.6, 6: 1.4, 7: 1.0, 8: 0.6, 9: 1.6, 10: 1.0, 12: 1.6, 15: 1.0, 16: 1.8, 17: 0.8, 19: 0.5, 20: 0.6, 21: 0.8, 22: 2.0, 23: 1.4, 24: 1.6, 25: 2.0, 26: 0.8, 27: 1.0, 28: 3.0 };  // 念完后
+// 每镜在旁白前后留的时间（秒），给画面动作让出空间。没写的用默认值。
+// 代码镜（7–14、21、23、28、37）留得长一些：要给看代码的时间，插入镜两头还要淡出、淡回
+const LEAD = { default: 0.35, 18: 1.1, 2: 1.1, 4: 0.7, 5: 0.8, 6: 0.5, 7: 0.8, 8: 0.9, 9: 0.9, 10: 0.9, 11: 0.9, 12: 0.9, 13: 0.9, 14: 0.9, 22: 1.1, 24: 1.1, 29: 1.1, 38: 1.1, 15: 0.6, 19: 1.0, 23: 0.9, 25: 0.9, 27: 0.8, 28: 0.8, 30: 1.1, 34: 0.7, 35: 0.8, 36: 0.9, 37: 0.9, 39: 0.9, 40: 0.6 };   // 开口前
+const EXTRA = { default: 0.35, 18: 1.8, 1: 1.6, 5: 0.6, 6: 1.4, 7: 1.0, 8: 1.1, 9: 1.1, 10: 1.1, 11: 1.1, 12: 1.1, 13: 1.4, 14: 2.0, 22: 1.8, 24: 1.8, 29: 1.8, 38: 2.0, 15: 1.0, 16: 0.6, 17: 1.6, 19: 1.0, 21: 1.6, 26: 1.0, 27: 1.8, 28: 0.8, 31: 0.5, 32: 0.6, 33: 0.8, 34: 2.0, 35: 1.4, 36: 1.6, 37: 2.0, 39: 0.8, 40: 1.0, 41: 3.0 };  // 念完后
 
 // 每个字念起来占多少“字”的时间：汉字算 1；一串英文字母按一个词算；一串数字按位数算；标点是停顿
 function speechWeights(text) {
@@ -140,7 +141,9 @@ async function openFilm(buildDir, story) {
   await page.route("http://film.local/**", (route) => {
     const name = new URL(route.request().url()).pathname.slice(1);
     const fromBuild = name === "data.json" || name.startsWith("fonts/");
-    route.fulfill({ path: fromBuild ? join(buildDir, name) : join(VIDEO, name) });
+    // figures/ 是仓库根目录下 viz 脚本存的图（插入镜里贴真实的结果图）
+    const fromRepo = name.startsWith("figures/");
+    route.fulfill({ path: fromBuild ? join(buildDir, name) : fromRepo ? join(VIDEO, "..", name) : join(VIDEO, name) });
   });
   await page.goto("http://film.local/film.html");
   const data = JSON.parse(readFileSync(join(buildDir, "data.json"), "utf8"));
@@ -316,7 +319,7 @@ if (process.argv.includes("--beats")) {
   // 打印每个动作的时刻（秒），抽帧检查时对准用
   // 每段的动作时刻表叫 B、B2、B3……，有几段就合几段
   // 顶层的 let 不挂在 window 上，只能按名字 eval 取，没有这一段就跳过
-  const beats = await page.evaluate(() => Object.assign({}, B, ...[2, 3, 4, 5, 6, 7].map((n) => {
+  const beats = await page.evaluate(() => Object.assign({}, B, ...[2, 3, 4, 5, 6, 7, "D", "C"].map((n) => {
     try { return eval(`B${n}`); } catch { return {}; }
   })));
   // 有的动作每种方法一个时刻，是个数组

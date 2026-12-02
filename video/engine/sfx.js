@@ -1,4 +1,4 @@
-// 音效：什么时刻放哪个声音。时刻直接用各段的动作时刻（B、B2……），配音改了时间，音效跟着走。
+// 音效：什么时刻放哪个声音。时刻直接用各段的动作时刻（B、B2……，代码镜是 BD、BC），配音改了时间，音效跟着走。
 // render.mjs 拼声音时调用 soundCues()，把这些声音叠在配音下面。声音文件和来源见 sfx/SOURCE.md。
 //
 // 规则（2026-11-18 让 agy 看完整片后定的：原来“有动画就配声”，185 个太密、太乱）：
@@ -50,13 +50,66 @@ function soundCues() {
   add(B.small, "pop");                      // 2093 款染红
   roll(B.keep + 0.1, 0.8);                  // 11716 → 9623
 
-  // ---- 换段：每段开头，加上段内整屏换掉的几镜（镜 11 树换成表，镜 18、24、25 前一镜升出去）----
-  // 逐帧比过画面：换镜后 0.2–0.4 秒画面变得最多，转场声对准换镜后 0.3 秒；
-  // 第二段例外，第一段的公式和款数要到 B.clear 才收起，对准它后 0.25 秒
-  add(B.clear + 0.25, "transition");
-  for (const t of [B3.s10, B3.s11, B4.s13, B5.s17, B5.s18, B6.s23, B6.s24, B6.s25, B7.s26]) add(t + 0.3, "transition");
+  // ---- 第二段：数据采集、清洗与建模准备（镜 7–14，代码镜）----
+  // 每镜整屏换成新的代码面板：镜 7 是换段，用转场声；镜 8–14 面板升起只给一声轻 pop
+  add(BD.s7 + 0.3, "transition");
+  add(BD.rawD, "pop");                      // 三层表：只在第一层、最后一层响
+  add(BD.sampleD, "pop");
+  add(BD.fourD + 0.1, "whoosh");            // 四路请求流进原始表
+  roll(BD.logD, 1.1);                       // 请求总数 0 → 321,340
+  for (let n = 8; n <= 14; n++) add(windowD(n).enter, "pop");  // 代码面板升起
+  add(BD.lockD, "thud");                    // 镜 8：落下“锁”
+  add(BD.sleepD + 0.2, "pop");              // 4 个请求依次发出：只在头尾响
+  add(BD.sleepD + 0.95, "pop");
+  add(BD.rateD, "thud");                    // 0.25 秒
+  add(BD.backoffD, "pop");                  // 镜 9：等待条依次加倍，只在头尾响
+  add(BD.backoffD + 0.96, "pop");
+  add(BD.giveUpD, "thud");                  // 404 直接放弃
+  add(BD.regexD + 0.2, "whoosh");           // 镜 10：标签被剥掉
+  add(BD.monthD, "thud");                   // June 2018 → 2018-06
+  roll(BD.monthD + 0.5, 1.0);               // 435,098 行
+  add(BD.txD, "whoosh");                    // 镜 11：事务框画出
+  add(BD.skipD, "pop");                     // 跳过、重跑
+  add(BD.resumeD, "thud");                  // 跳过的次数
+  add(BD.pointsD, "pop");                   // 镜 12：价格变动点，头尾各一声
+  add(BD.pointsD + 0.07 * (DATA.code.price_points.length - 1), "pop");
+  add(BD.segmentsD, "whoosh");              // 切成时间段
+  roll(BD.segmentsD + 0.3, 1.0);            // 1,146,131 段
+  add(BD.tagsD + 0.3, "pop");               // 镜 13：标签展开成 0/1
+  add(BD.langD, "whoosh");                  // 语言 14 → 9
+  add(BD.concatD + 0.8, "thud");            // 拼成 211 列
+  add(windowD(14).enter + 0.6, "whoosh");   // 镜 14：k 的分布长出来
+  add(BD.symD - 0.2, "whoosh");             // ln k 的分布
+  add(BD.ratioD, "thud");                   // e^4.38 ≈ 80
 
-  // ---- 第二段：三种方法比估对比例（镜 7–9）----
+  // ---- 插入的代码镜（镜 18、22、24、29、38）：开头前一镜缩小淡出，配转场声；结尾淡回来不配声 ----
+  for (const n of INSERTS_C) add(BC["s" + n] + 0.3, "transition");
+  add(BC.mplC, "pop");                      // 镜 18：白画布展开
+  add(BC.gridC + 0.3, "whoosh");            // 分布曲线从左往右刷出
+  add(BC.barsC, "pop");                     // 柱子长出
+  add(BC.labelC, "tick");                   // 柱顶数值露出
+  add(BC.saveC + 0.15, "thud");             // 存成文件，文件名弹出
+  add(BC.seedC, "pop");                     // 镜 22：seed = 0
+  add(BC.gbdtC, "tick");                    // 5 折轮流当考题：只在第一折、最后一折响
+  add(BC.gbdtC + ((BC.speakEnd22 - BC.gbdtC) / 5) * 4, "tick");
+  add(BC.speakEnd22 - 0.1, "thud");         // 五折填满，估对比例落定
+  add(BC.permC + 0.2, "whoosh");            // 镜 24：一组 5 列一起换位
+  add(BC.stripC + 0.2, "pop");              // 原行号淡掉
+  add(windowC(29).enter + 0.5, "whoosh");   // 镜 29：3722 个点扫进来
+  add(BC.lsqC, "whoosh");                   // 拟合直线画出
+  add(BC.subC, "pop");                      // 玩家数怎么算
+  add(BC.frozenC, "pop");                   // 镜 38：frozen.joblib
+  add(BC.cliC, "tick");                     // 敲命令
+  add(BC.weightC + 0.2, "pop");             // 输出四行：头一行 pop，估计销量那行 thud
+  add(BC.weightC + 0.45, "thud");
+
+  // ---- 换段：每段开头，加上段内整屏换掉的几镜（镜 20 树换成表，镜 30、36、37 前一镜升出去）----
+  // 逐帧比过画面：换镜后 0.2–0.4 秒画面变得最多，转场声对准换镜后 0.3 秒；
+  // 第三段例外，第一段的公式和款数要到 B.clear 才收起，对准它后 0.25 秒
+  add(B.clear + 0.25, "transition");
+  for (const t of [B3.s19, B3.s20, B4.s23, B5.s28, B5.s30, B6.s35, B6.s36, B6.s37, B7.s39]) add(t + 0.3, "transition");
+
+  // ---- 第三段：三种方法比估对比例（镜 15–17）----
   add(B2.slots, "pop");                     // 三个方法名升起
   for (let m = 0; m < 3; m++) {
     add(B2.head[m], "pop");                 // 右栏换公式
@@ -65,7 +118,7 @@ function soundCues() {
     if (m === 2) big(landed(m)); else add(landed(m), "thud");  // 落定；树模型那次整幅震一下
   }
 
-  // ---- 第三段：树模型和样本表（镜 10–12）----
+  // ---- 第四段：树模型和样本表（镜 19–21）----
   add(B3.tree, "pop");                      // 第一棵树画出来
   add(B3.many, "whoosh");                   // 大树缩进小树格
   big(B3.gridEnd);                          // 400 棵长满，整幅震一下
@@ -74,9 +127,16 @@ function soundCues() {
   roll(srcTimes[0], 0.7);
   roll(srcTimes[1], 1.2);
   add(B3.table, "thud");                    // 标出 9623 行 × 211 列
+  add(B3.s21 + 0.6, "pop");                 // 镜 21：分折的代码升起
+  add(B3.mod, "pop");                       // 折号按名次一个个发下来：只在头尾响
+  add(B3.mod + 19 * 0.06, "pop");
+  add(B3.compare, "tick");                  // 真假整列扫出
+  add(B3.invert, "tick");                   // 取反，整列翻一下
+  add(B3.filter, "whoosh");                 // 行按真假分成训练、考试两组
+  add(B3.rejoin, "whoosh");                 // 行回原位，表回到中间
   add(B3.off, "thud");                      // 估错的款数弹出
 
-  // ---- 第四段：打乱看哪组特征重要（镜 13–16）----
+  // ---- 第五段：打乱看哪组特征重要（镜 23–27）----
   add(B4.swap, "whoosh");                   // 年龄一列互换
   add(CYC4[0].roll, "counter", CYC4[0].rd); // 年龄打乱后的成绩滚出来
   big(CYC4[0].drop);                        // 年龄的成绩落进第 1 行（“影响最大”），整幅震一下
@@ -87,7 +147,7 @@ function soundCues() {
   add(B4.up, "whoosh");                     // 两栏线段长出来
   for (const t of [B4.age, B4.buy, B4.price16]) add(t, "pop");  // 前三行变朱红
 
-  // ---- 第五段：第二路信号和融合（镜 17–22）----
+  // ---- 第六段：第二路信号和融合（镜 28–34）----
   add(B5.second5, "pop");                   // 升起信号 B
   add(B5.rarely5, "thud");                  // 两行公式一起顶一下
   add(B5.lineA5, "whoosh");                 // 画出信号 A
@@ -98,7 +158,7 @@ function soundCues() {
   big(B5.ten5 + 0.3);                       // +10.4 个百分点落地，整幅震一下
   add(B5.four5, "thud");                    // +4.0 个百分点
 
-  // ---- 第六段：近年游戏、区间和单款查询（镜 23–25）----
+  // ---- 第七段：近年游戏、区间和单款查询（镜 35–37）----
   add(B6.recent6, "pop");                   // 近年 116 款
   add(B6.drop6, "pop");                     // 原样 33.6%（灰柱）
   add(B6.older6, "whoosh");                 // 两条折线：只给第一条
@@ -113,7 +173,7 @@ function soundCues() {
   add(B6.units6 + 0.2, "thud");             // 约 1121 万份
   add(B6.label6, "pop");                    // 置信标签“低”
 
-  // ---- 第七段：总览（镜 26–28）----
+  // ---- 第八段：总览（镜 39–41）----
   for (const c of COLS7) add(c.at, c.last ? "thud" : "pop");  // 13 列依次长出：每块最后的融合（红）用 thud
   add(blockAt7(1), "whoosh");               // 镜头平移到中块
   add(blockAt7(2), "whoosh");               // 再平移到右块
@@ -121,5 +181,9 @@ function soundCues() {
   add(B7.secondEnd7, "pop");
   add(B7.ageEnd7, "pop");
 
+  // 叠在原镜头上的代码面板（scenes/code_overlays.js）：升起时一声轻 pop；0.3 秒内已经有声音的就不加
+  for (const page of buildPagesO()) {
+    if (!cues.some((c) => Math.abs(c.t - page.enter) < 0.3)) add(page.enter, "pop");
+  }
   return cues;
 }

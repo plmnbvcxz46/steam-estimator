@@ -1,8 +1,8 @@
-// 第七段：全方法总览（镜 26–28）
+// 第八段：全方法总览（镜 39–41）
 // 一张横向的大对比图：三块（全部 9623 款、有信号 B 的 3722 款、近年 116 款），共 13 列，
 // 上轨误差、下轨估对比例，三块共用同一套纵轴。每块最后一列是最终融合，朱红。
-// 镜 26：镜头放大看左块，念到哪种方法长出哪一列。镜 27：镜头往右平移，长出中块、右块。
-// 镜 28：镜头拉远到全图，其余方法压淡，只留三组最终融合，静止收尾。
+// 镜 39：镜头放大看左块，念到哪种方法长出哪一列。镜 40：镜头往右平移，长出中块、右块。
+// 镜 41：镜头拉远到全图，其余方法压淡，只留三组最终融合，静止收尾。
 // 数字都从 data.json 的 overview 读。变量都带 7 结尾。
 
 let B7 = null;
@@ -16,7 +16,7 @@ const OV7 = {
   hitBase: 790, hitH: 250, hitMax: 0.75, // 下轨：估对比例 0–75%
   nameY: 830, noteY: 856, barW: 62,
 };
-const ZOOM7 = 1.2;  // 镜 26、27 的镜头放大倍数；再大的话上下会被字幕挡住
+const ZOOM7 = 1.2;  // 镜 39、40 的镜头放大倍数；再大的话上下会被字幕挡住
 const CY7 = 510;
 
 function preparePart7(data) {
@@ -46,36 +46,36 @@ function preparePart7(data) {
 }
 
 function buildBeats7() {
-  const b = { s26: shot(26).start, s27: shot(27).start, s28: shot(28).start };
-  // 镜 26
-  b.fixed7 = word(26, "固定倍数");
-  b.linear7 = word(26, "线性回归");
-  b.tree7 = word(26, "树模型");
-  b.fusion7 = word(26, "两路融合");
-  b.errDown7 = word(26, "误差逐级下降");
-  b.hitUp7 = word(26, "估对比例持续上升");
-  // 镜 27
-  b.withB7 = word(27, "有第二路数据");
-  b.weighted7 = word(27, "加权融合");
-  b.recent7 = word(27, "近年校准集");
-  b.ageCal7 = word(27, "年龄校准");
-  b.refuse7 = word(27, "再融合");
-  b.lowest7 = word(27, "最低误差");
-  b.highest7 = word(27, "最高估对比例");
-  // 镜 28
-  b.treeEnd7 = word(28, "树模型");
-  b.secondEnd7 = word(28, "第二路融合");
-  b.ageEnd7 = word(28, "年龄校准");
+  const b = { s39: shot(39).start, s40: shot(40).start, s41: shot(41).start };
+  // 镜 39
+  b.fixed7 = word(39, "固定倍数");
+  b.linear7 = word(39, "线性回归");
+  b.tree7 = word(39, "树模型");
+  b.fusion7 = word(39, "两路融合");
+  b.errDown7 = word(39, "误差逐级下降");
+  b.hitUp7 = word(39, "估对比例持续上升");
+  // 镜 40
+  b.withB7 = word(40, "有第二路数据");
+  b.weighted7 = word(40, "加权融合");
+  b.recent7 = word(40, "近年校准集");
+  b.ageCal7 = word(40, "年龄校准");
+  b.refuse7 = word(40, "再融合");
+  b.lowest7 = word(40, "最低误差");
+  b.highest7 = word(40, "最高估对比例");
+  // 镜 41
+  b.treeEnd7 = word(41, "树模型");
+  b.secondEnd7 = word(41, "第二路融合");
+  b.ageEnd7 = word(41, "年龄校准");
   return b;
 }
 
-// 镜 25 → 26：第六段的画面退场
+// 镜 37 → 38：第七段的画面退场
 function drawHandoff7(ctx, t) {
-  const p = ease.inOutCubic(ramp(t, B7.s26, B7.s26 + 0.5));
+  const p = ease.inOutCubic(ramp(t, B7.s39, B7.s39 + 0.5));
   if (p >= 1) return;
   const g = layer7.getContext("2d");
   g.clearRect(0, 0, W, H);
-  drawPart6(g, chartCtx, B7.s26 - 1 / 120);
+  drawPart6(g, chartCtx, B7.s39 - 1 / 120);
   ctx.save();
   ctx.globalAlpha = 1 - p;
   ctx.translate(W / 2, H / 2);
@@ -91,14 +91,14 @@ function blockCenter7(bi) {
   return (cols[0].x + cols[cols.length - 1].x) / 2;
 }
 
-// 镜头：放大 1.2 倍跟着正在画的那一块，镜 28 拉远到全图。镜头中心不越过画面边，左右不留空
+// 镜头：放大 1.2 倍跟着正在画的那一块，镜 41 拉远到全图。镜头中心不越过画面边，左右不留空
 function camera7(t) {
   const half = W / 2 / ZOOM7;
   const clampX = (x) => Math.min(Math.max(x, half), W - half);
   let cx = clampX(blockCenter7(0));
   cx = lerp(cx, clampX(blockCenter7(1)), ease.inOutCubic(ramp(t, B7.withB7 - 0.3, B7.withB7 + 0.6)));
   cx = lerp(cx, clampX(blockCenter7(2)), ease.inOutCubic(ramp(t, B7.recent7 - 0.3, B7.recent7 + 0.6)));
-  const out = ease.inOutCubic(ramp(t, B7.s28 + 0.1, B7.s28 + 1.4));
+  const out = ease.inOutCubic(ramp(t, B7.s41 + 0.1, B7.s41 + 1.4));
   return { zoom: lerp(ZOOM7, 1, out), cx: lerp(cx, W / 2, out), cy: lerp(CY7, H / 2, out) };
 }
 
@@ -110,13 +110,13 @@ function hitTop7(v) {
 }
 
 // 一块的框架什么时候出来：它的第一列出场前一点
-// 左块在镜 26 一开头、念“回顾全部游戏”时就出来
+// 左块在镜 39 一开头、念“回顾全部游戏”时就出来
 function blockAt7(bi) {
-  if (bi === 0) return B7.s26 + 0.5;
+  if (bi === 0) return B7.s39 + 0.5;
   return COLS7.find((c) => c.block === bi).at - 0.35;
 }
 
-// 镜 28 念到“树模型”“第二路融合”“年龄校准”时，对应的列顶一下
+// 镜 41 念到“树模型”“第二路融合”“年龄校准”时，对应的列顶一下
 function finalKick7(c, t) {
   if (c.block === 0 && c.index === 2) return kick(t, B7.treeEnd7);
   if (!c.last) return 0;
@@ -126,8 +126,8 @@ function finalKick7(c, t) {
 
 function drawOverview7(ctx, t) {
   const blocks = DATA.overview;
-  // 镜 28：其余方法压淡
-  const fade = ramp(t, B7.s28 + 0.6, B7.s28 + 1.4);
+  // 镜 41：其余方法压淡
+  const fade = ramp(t, B7.s41 + 0.6, B7.s41 + 1.4);
 
   // 左边两轨的名字
   const frame0 = blockAt7(0);
@@ -169,7 +169,7 @@ function drawOverview7(ctx, t) {
     ctx.restore();
 
     const enter = ramp(t, c.at + 0.15, c.at + 0.45);
-    // 镜 26 念到“误差逐级下降”“估对比例持续上升”时，左块的数依次顶一下；镜 27 念到“最低误差”“最高估对比例”时，中块、右块的融合顶一下
+    // 镜 39 念到“误差逐级下降”“估对比例持续上升”时，左块的数依次顶一下；镜 40 念到“最低误差”“最高估对比例”时，中块、右块的融合顶一下
     let kickErr = 0;
     let kickHit = 0;
     if (c.block === 0) {
@@ -197,7 +197,7 @@ function drawOverview7(ctx, t) {
 function drawPart7(ctx, chart, t) {
   drawHandoff7(ctx, t);
   t_now = t;
-  if (t < B7.s26 + 0.2) return;
+  if (t < B7.s39 + 0.2) return;
   const cam = camera7(t);
   // 总览只是回顾，整幅画面不再顶，结尾静止收住
   const z = cam.zoom;
@@ -209,4 +209,4 @@ function drawPart7(ctx, chart, t) {
   ctx.restore();
 }
 
-PARTS.push({ first: 26, last: 28, prepare: preparePart7, draw: drawPart7 });
+PARTS.push({ first: 39, last: 41, prepare: preparePart7, draw: drawPart7 });

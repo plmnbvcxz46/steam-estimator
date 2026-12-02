@@ -1,15 +1,15 @@
-// 第五段：第二路估计与融合（镜 17–22）
-// 镜 17：第四段的两栏图退场。顶上留一行信号 A，下面写出信号 B 的公式：分子连到一款游戏每月在线人数的折线（面积是总小时），
+// 第六段：第二路估计与融合（镜 28–34）
+// 镜 28：第五段的两栏图退场。顶上留一行信号 A，下面写出信号 B 的公式：分子连到一款游戏每月在线人数的折线（面积是总小时），
 //        分母连到评测者时长换算成人均小时的散点框；右边是能算信号 B 的款数。
-// 镜 18–21：左右两栏（误差、估对比例），横轴 5 档评测数，四条线依次画出：信号 A、信号 B、简单平均、按档加权。
-// 镜 22：两栏收起，换成两组柱子：有信号 B 的游戏、全部游戏，只用 A 和按档加权的估对比例。
+// 镜 30–33：左右两栏（误差、估对比例），横轴 5 档评测数，四条线依次画出：信号 A、信号 B、简单平均、按档加权。
+// 镜 34：两栏收起，换成两组柱子：有信号 B 的游戏、全部游戏，只用 A 和按档加权的估对比例。
 // 数字都从 data.json 的 fusion 读。变量都带 5 结尾。
 
 let B5 = null;
-let layer5 = null;  // 第四段最后一帧先画在这一层，整层退场
+let layer5 = null;  // 第五段最后一帧先画在这一层，整层退场
 let FIT5 = null;    // 换算框：点按横坐标排好、坐标范围
 
-// 镜 17
+// 镜 28
 const ROW_A5 = { y: 170, size: 40 };
 const ROW_B5 = { y: 290, size: 52 };
 const ONLINE5 = { x0: 150, x1: 880, yTop: 470, yBase: 800, max: 36000 };
@@ -17,7 +17,7 @@ const FITBOX5 = { x0: 1030, x1: 1360, y0: 470, y1: 800 };
 const COUNT5 = { x: 1480, y: 680 };
 const WIRE_Y5 = 365;  // 公式往下连线时拐弯的高度
 
-// 镜 18–21 的两栏
+// 镜 30–33 的两栏
 const PY5 = { top: 300, base: 820 };
 const PANEL5 = [
   { key: "rmse", title: "误差", x0: 170, x1: 880, lo: 0.2, hi: 1.05, ticks: [0.4, 0.6, 0.8, 1.0] },
@@ -32,7 +32,7 @@ const LINES5 = [
   { key: "binned_weighted", name: "按档加权", dash: null, width: 3 },
 ];
 
-// 镜 22 的柱子
+// 镜 34 的柱子
 const BARS5 = { base: 790, scale: 560, w: 130, gap: 190, centers: [640, 1290] };
 
 function preparePart5(data) {
@@ -48,49 +48,49 @@ function preparePart5(data) {
 }
 
 function buildBeats5() {
-  const b = { s17: shot(17).start, s18: shot(18).start, s19: shot(19).start, s20: shot(20).start, s21: shot(21).start, s22: shot(22).start };
-  // 镜 17
-  b.treeA5 = word(17, "树模型");
-  b.second5 = word(17, "第二路");
-  b.online5 = word(17, "在线人数");
-  b.hours5 = word(17, "总游玩小时");
-  b.perHead5 = word(17, "人均小时");
-  b.rarely5 = word(17, "两路很少");
-  // 镜 18
-  b.bins5 = word(18, "五档");
-  b.lineA5 = word(18, "第一路信号");
-  b.less5 = word(18, "误差越小");
-  b.higher5 = word(18, "估对比例越高");
-  // 镜 19（“第一路”“两百条”都出现两次，用更长的词定位）
-  b.lineB5 = word(19, "第二路信号");
-  b.below5 = word(19, "两百条评测以下");
-  b.above5 = word(19, "两百条以上");
-  // 镜 20
-  b.corr5 = word(20, "很少往同一边错");
-  b.mean5 = word(20, "简单平均");
-  b.better5 = word(20, "各档表现");
-  // 镜 21
-  b.weights5 = word(21, "平时准确度");
-  b.weighted5 = word(21, "加权后");
-  b.errLow5 = word(21, "误差都比");
-  b.hitSame5 = word(21, "估对比例与");
-  // 镜 22
-  b.withB5 = word(22, "有第二路数据");
-  b.ten5 = word(22, "十个");
-  b.small5 = word(22, "因小游戏");
-  b.four5 = word(22, "四个");
+  const b = { s28: shot(28).start, s30: shot(30).start, s31: shot(31).start, s32: shot(32).start, s33: shot(33).start, s34: shot(34).start };
+  // 镜 28
+  b.treeA5 = word(28, "树模型");
+  b.second5 = word(28, "第二路");
+  b.online5 = word(28, "在线人数");
+  b.hours5 = word(28, "总游玩小时");
+  b.perHead5 = word(28, "人均小时");
+  b.rarely5 = word(28, "两路很少");
+  // 镜 30
+  b.bins5 = word(30, "五档");
+  b.lineA5 = word(30, "第一路信号");
+  b.less5 = word(30, "误差越小");
+  b.higher5 = word(30, "估对比例越高");
+  // 镜 31（“第一路”“两百条”都出现两次，用更长的词定位）
+  b.lineB5 = word(31, "第二路信号");
+  b.below5 = word(31, "两百条评测以下");
+  b.above5 = word(31, "两百条以上");
+  // 镜 32
+  b.corr5 = word(32, "很少往同一边错");
+  b.mean5 = word(32, "简单平均");
+  b.better5 = word(32, "各档表现");
+  // 镜 33
+  b.weights5 = word(33, "平时准确度");
+  b.weighted5 = word(33, "加权后");
+  b.errLow5 = word(33, "误差都比");
+  b.hitSame5 = word(33, "估对比例与");
+  // 镜 34
+  b.withB5 = word(34, "有第二路数据");
+  b.ten5 = word(34, "十个");
+  b.small5 = word(34, "因小游戏");
+  b.four5 = word(34, "四个");
   return b;
 }
 
-// ---------- 镜 16 → 17：第四段的两栏图退场 ----------
+// ---------- 镜 27 → 27：第五段的两栏图退场 ----------
 
 function drawHandoff5(ctx, t) {
-  const p = ease.inOutCubic(ramp(t, B5.s17, B5.s17 + 0.5));
+  const p = ease.inOutCubic(ramp(t, B5.s28, B5.s28 + 0.5));
   if (p >= 1) return;
   const g = layer5.getContext("2d");
   g.clearRect(0, 0, W, H);
-  // 第四段是 t 的纯函数，停在镜 16 的最后一帧画一遍
-  drawPart4(g, chartCtx, B5.s17 - 1 / 120);
+  // 第五段是 t 的纯函数，停在镜 27 的最后一帧画一遍
+  drawPart4(g, chartCtx, B5.s28 - 1 / 120);
   ctx.save();
   ctx.globalAlpha = 1 - p;
   ctx.translate(W / 2, H / 2);
@@ -100,7 +100,7 @@ function drawHandoff5(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 17：两条路的公式 ----------
+// ---------- 镜 28：两条路的公式 ----------
 
 function rowASegs5(color) {
   const S = ROW_A5.size;
@@ -126,14 +126,14 @@ function rowBAnchors5(ctx, segs) {
   };
 }
 
-// 镜 17 的整体退场（镜 18 开头）
+// 镜 28 的整体退场（镜 30 开头）
 function exit17(t) {
-  return ramp(t, B5.s18, B5.s18 + 0.35);
+  return ramp(t, B5.s30, B5.s30 + 0.35);
 }
 
 function drawRows5(ctx, t) {
   const exit = exit17(t);
-  if (exit >= 1 || t < B5.s17) return;
+  if (exit >= 1 || t < B5.s28) return;
   // 念到“两路很少往同一边错”：两行一起顶一下
   const pulse = kick(t, B5.rarely5);
 
@@ -146,7 +146,7 @@ function drawRows5(ctx, t) {
   ctx.translate(W / 2, ROW_A5.y - 14);
   ctx.scale(1 + 0.05 * pulse, 1 + 0.05 * pulse);
   ctx.translate(-W / 2, -ROW_A5.y + 14);
-  riseSegs(ctx, segsA, xA, ROW_A5.y, ramp(t, B5.s17 + 0.35, B5.s17 + 0.75), exit);
+  riseSegs(ctx, segsA, xA, ROW_A5.y, ramp(t, B5.s28 + 0.35, B5.s28 + 0.75), exit);
   const treeIn = spring(t - B5.treeA5, 3, 0.5);
   if (treeIn > 0 && exit < 1) {
     ctx.save();
@@ -297,7 +297,7 @@ function drawFitBox5(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 18–21：按评测数分档的两栏图 ----------
+// ---------- 镜 30–33：按评测数分档的两栏图 ----------
 
 function binX5(p, i) {
   return lerp(p.x0, p.x1, (i + 0.5) / 5);
@@ -316,19 +316,19 @@ function lineAt5(i) {
   return [B5.lineA5, B5.lineB5, B5.mean5, B5.weighted5][i];
 }
 
-// 第 i 条线此刻的颜色：A、B 从镜 20 起退成次要灰
+// 第 i 条线此刻的颜色：A、B 从镜 32 起退成次要灰
 function lineColor5(i, t) {
   if (i >= 2) return COLOR.acc;
-  return mix4(COLOR.ink, COLOR.dim, ramp(t, B5.s20, B5.s20 + 0.4));
+  return mix4(COLOR.ink, COLOR.dim, ramp(t, B5.s32, B5.s32 + 0.4));
 }
 
-// 两栏图的退场（镜 22 开头）：往中间收、淡掉
+// 两栏图的退场（镜 34 开头）：往中间收、淡掉
 function panelsExit5(t) {
-  return ease.inExpo(ramp(t, B5.s22, B5.s22 + 0.45));
+  return ease.inExpo(ramp(t, B5.s34, B5.s34 + 0.45));
 }
 
 function drawPanels5(ctx, t) {
-  if (t < B5.s18) return;
+  if (t < B5.s30) return;
   const exit = panelsExit5(t);
   if (exit >= 1) return;
   ctx.save();
@@ -337,7 +337,7 @@ function drawPanels5(ctx, t) {
   ctx.scale(1 - 0.12 * exit, 1 - 0.12 * exit);
   ctx.translate(-W / 2, -H / 2);
 
-  const start = B5.s18 + 0.25;
+  const start = B5.s30 + 0.25;
   const axis = ease.outQuint(ramp(t, start, start + 0.6));
   for (const p of PANEL5) {
     growLine(ctx, [[p.x0, PY5.top - 10], [p.x0, PY5.base], [p.x1, PY5.base]], axis, { color: COLOR.dim, width: 2, cap: "butt" });
@@ -377,7 +377,7 @@ function drawLine5(ctx, t, i) {
     pts.forEach(([x, y], j) => {
       const age = t - (at + 0.9 * (j / 4) * 0.95);
       if (age < 0) return;
-      // 镜 19：念到“两百条评测以下”时 B 的左两档、念到“两百条以上”时 A 的右三档顶一下
+      // 镜 31：念到“两百条评测以下”时 B 的左两档、念到“两百条以上”时 A 的右三档顶一下
       let hit = 0;
       if (i === 1 && j < 2) hit = kick(t, B5.below5 + j * 0.08);
       if (i === 0 && j >= 2) hit = kick(t, B5.above5 + (j - 2) * 0.08);
@@ -394,10 +394,10 @@ function drawLine5(ctx, t, i) {
 // 这条线头尾两档的数：画这条线的那一镜里弹出来，下一镜开头收掉
 function drawEndValues5(ctx, t, i, panel, pts, values) {
   const timing = [
-    { rmse: B5.less5, hit: B5.higher5, out: B5.s19 },
-    { rmse: B5.lineB5 + 1.0, hit: B5.lineB5 + 1.15, out: B5.s20 },
-    { rmse: B5.better5, hit: B5.better5 + 0.15, out: B5.s21 },
-    { rmse: B5.errLow5, hit: B5.hitSame5, out: B5.s22 },
+    { rmse: B5.less5, hit: B5.higher5, out: B5.s31 },
+    { rmse: B5.lineB5 + 1.0, hit: B5.lineB5 + 1.15, out: B5.s32 },
+    { rmse: B5.better5, hit: B5.better5 + 0.15, out: B5.s33 },
+    { rmse: B5.errLow5, hit: B5.hitSame5, out: B5.s34 },
   ][i];
   const color = i >= 2 ? COLOR.acc : COLOR.ink;
   for (const j of [0, 4]) {
@@ -448,11 +448,11 @@ function drawLineNames5(ctx, t) {
   }
 }
 
-// 镜 19：200 条的分界线，两栏各一道虚线；镜 20 开头收掉
+// 镜 31：200 条的分界线，两栏各一道虚线；镜 32 开头收掉
 function drawSplit5(ctx, t) {
   const at = B5.below5;
   if (t < at) return;
-  const out = ramp(t, B5.s20, B5.s20 + 0.3);
+  const out = ramp(t, B5.s32, B5.s32 + 0.3);
   if (out >= 1) return;
   ctx.save();
   ctx.globalAlpha *= 1 - out;
@@ -464,7 +464,7 @@ function drawSplit5(ctx, t) {
   ctx.restore();
 }
 
-// 镜 20：两路误差的相关系数，写在图的上方；镜 21 开头收掉
+// 镜 32：两路误差的相关系数，写在图的上方；镜 33 开头收掉
 function drawCorr5(ctx, t) {
   const at = B5.corr5;
   const segs = [cjk("误差相关系数  ", 30, COLOR.dim), num(DATA.fusion.corr.toFixed(2), 46, COLOR.acc)];
@@ -472,15 +472,15 @@ function drawCorr5(ctx, t) {
   const pop = 1 + 0.08 * kick(t, at + 0.3);
   ctx.translate(W / 2, 190);
   ctx.scale(pop, pop);
-  riseSegs(ctx, segs, 0, 0, ramp(t, at, at + 0.35), ramp(t, B5.s21, B5.s21 + 0.3), "center");
+  riseSegs(ctx, segs, 0, 0, ramp(t, at, at + 0.35), ramp(t, B5.s33, B5.s33 + 0.3), "center");
   ctx.restore();
 }
 
-// 镜 21：每档 A 的占比，画在左栏上方：一根短条，近黑是 A、浅灰是 B
+// 镜 33：每档 A 的占比，画在左栏上方：一根短条，近黑是 A、浅灰是 B
 function drawShares5(ctx, t) {
   const at = B5.weights5;
   if (t < at) return;
-  const out = ramp(t, B5.s22, B5.s22 + 0.3);
+  const out = ramp(t, B5.s34, B5.s34 + 0.3);
   const p = PANEL5[0];
   const bw = 96;
   const y = 186;
@@ -500,10 +500,10 @@ function drawShares5(ctx, t) {
   });
 }
 
-// ---------- 镜 22：两组柱子 ----------
+// ---------- 镜 34：两组柱子 ----------
 
 function drawBars5(ctx, t) {
-  if (t < B5.s22) return;
+  if (t < B5.s34) return;
   const F = DATA.fusion;
   const groups = [
     { data: F.with_b, title: [disp("有信号 B", 30), num(` ${F.n_with_b}`, 30), disp(" 款", 30)], at: B5.withB5, jump: B5.ten5 },
@@ -596,4 +596,4 @@ function drawPart5(ctx, chart, t) {
   ctx.restore();
 }
 
-PARTS.push({ first: 17, last: 22, prepare: preparePart5, draw: drawPart5 });
+PARTS.push({ first: 28, last: 34, prepare: preparePart5, draw: drawPart5 });
