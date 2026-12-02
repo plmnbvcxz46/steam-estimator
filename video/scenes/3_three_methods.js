@@ -54,7 +54,7 @@ function buildBeats2() {
   b.fixedEffect = word(16, "依然固定");
   b.best = word(17, "最高");
   b.beat = word(17, "优于");
-  b.handoff = Infinity;  // 第四段登记时改成镜 18 的开头
+  b.handoff = Infinity;  // 第四段登记时改成镜 19 的开头
   return b;
 }
 

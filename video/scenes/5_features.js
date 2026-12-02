@@ -1,8 +1,8 @@
-// 第五段：模型靠什么估 k（镜 22–26）
-// 镜 22：第四段的样本表滑到左边当考题，右边画出空的成绩表，顶行是不打乱时的成绩；“年龄”一列的格子在游戏之间互换。
-// 镜 24：顶行的数字滚成打乱年龄后的成绩，落进第 1 行，年龄列换回去；左边换成按上架年份的 k 中位数，标出 2013.11 评测上线。
-// 镜 25：年龄图收起、考题表回来，其余 7 组按误差从大到小一组一组打乱、记分，前两组慢，后五组快。
-// 镜 26：考题表退场，成绩表展开成左右两栏：每组一条线段从“不打乱”画到打乱后的成绩，两栏各有一条固定 k 的虚线。
+// 第五段：模型靠什么估 k（镜 23–27）
+// 镜 23：第四段的样本表滑到左边当考题，右边画出空的成绩表，顶行是不打乱时的成绩；“年龄”一列的格子在游戏之间互换。
+// 镜 25：顶行的数字滚成打乱年龄后的成绩，落进第 1 行，年龄列换回去；左边换成按上架年份的 k 中位数，标出 2013.11 评测上线。
+// 镜 26：年龄图收起、考题表回来，其余 7 组按误差从大到小一组一组打乱、记分，前两组慢，后五组快。
+// 镜 27：考题表退场，成绩表展开成左右两栏：每组一条线段从“不打乱”画到打乱后的成绩，两栏各有一条固定 k 的虚线。
 // 数字都从 data.json 的 importance、cells、k_by_year 读。变量都带 4 结尾。
 
 let B4 = null;
@@ -11,11 +11,11 @@ let PERM4 = null;  // 每列格子打乱后去哪一行
 
 const ROWS4 = 20;
 const LEFT4 = { x0: 100, x1: 1000, y0: 250, head: 64, y1: 850 };  // 考题表停在左边
-// 成绩表（镜 22–25）
+// 成绩表（镜 23–26）
 const SC4 = { nameX: 1100, errC: 1500, hitC: 1720, headY: 292, baseY: 356, noteY: 388, sepY: 414, slot0: 474, step: 54, x1: 1830 };
-// 两栏图（镜 26）：误差、估对比例都是往右越差，从“不打乱”的竖线画到打乱后的值，到固定 k 的虚线为止
+// 两栏图（镜 27）：误差、估对比例都是往右越差，从“不打乱”的竖线画到打乱后的值，到固定 k 的虚线为止
 const CH4 = { nameX: 190, headY: 300, baseY: 388, row0: 484, step: 56, errB: 470, errF: 1000, hitB: 1240, hitF: 1770, lineTop: 432, lineBot: 900 };
-// 镜 24 的年份图
+// 镜 25 的年份图
 const YEAR4 = { x0: 150, x1: 1000, yBase: 810, yTop: 310, kMax: 330 };
 const LAUNCH4 = 2013 + 10 / 12;  // 2013 年 11 月评测上线
 // 组的 id → 考题表的第几列（和 4_tree_model.js 的 GROUPS3 同一个顺序）、成绩表上的名字
@@ -29,26 +29,26 @@ function preparePart4(data) {
 }
 
 function buildBeats4() {
-  const b = { s22: shot(22).start, s24: shot(24).start, s25: shot(25).start, s26: shot(26).start };
-  b.check = word(22, "检验");
-  b.base = word(22, "不重新训练");
-  b.test = word(22, "考题");
-  b.same = word(22, "同组特征");
-  b.swap = word(22, "互换");
-  b.retest = word(22, "重考");
-  b.big = word(24, "影响最大");
-  b.launch = word(24, "评测 2013");
-  b.month = word(24, "11 月上线");
-  b.before = word(24, "此前");
-  b.older = word(24, "越老");
-  b.steam = word(25, "Steam");
-  b.price = word(25, "价格");
-  b.keys = word(25, "激活码");
-  b.up = word(26, "误差均增大");
-  b.age = word(26, "游戏年龄");
-  b.buy = word(26, "购买渠道");
-  b.price16 = word(26, "价格");
-  b.rest = word(26, "其余各组");
+  const b = { s23: shot(23).start, s25: shot(25).start, s26: shot(26).start, s27: shot(27).start };
+  b.check = word(23, "检验");
+  b.base = word(23, "不重新训练");
+  b.test = word(23, "考题");
+  b.same = word(23, "同组特征");
+  b.swap = word(23, "互换");
+  b.retest = word(23, "重考");
+  b.big = word(25, "影响最大");
+  b.launch = word(25, "评测 2013");
+  b.month = word(25, "11 月上线");
+  b.before = word(25, "此前");
+  b.older = word(25, "越老");
+  b.steam = word(26, "Steam");
+  b.price = word(26, "价格");
+  b.keys = word(26, "激活码");
+  b.up = word(27, "误差均增大");
+  b.age = word(27, "游戏年龄");
+  b.buy = word(27, "购买渠道");
+  b.price16 = word(27, "价格");
+  b.rest = word(27, "其余各组");
   return b;
 }
 
@@ -60,8 +60,8 @@ function cycle4(a, d) {
 
 function buildCycles4() {
   const c = [];
-  // 年龄：镜 22 念到“互换”时换，镜 24 开头滚出成绩，念到“影响最大”时落下
-  c.push({ swap: B4.swap, sw: 0.55, roll: B4.s24 + 0.15, rd: 0.5, drop: B4.big, dd: 0.45, back: B4.big + 0.1 });
+  // 年龄：镜 23 念到“互换”时换，镜 25 开头滚出成绩，念到“影响最大”时落下
+  c.push({ swap: B4.swap, sw: 0.55, roll: B4.s25 + 0.15, rd: 0.5, drop: B4.big, dd: 0.45, back: B4.big + 0.1 });
   c.push(cycle4(B4.steam, B4.price - B4.steam));
   c.push(cycle4(B4.price, 1.3));
   const step = 0.72;
@@ -98,9 +98,9 @@ function mix4(a, b, p) {
 
 // ---------- 考题表 ----------
 
-// 表的位置：镜 22 开头从第四段停下的位置（NARROW3）滑到左边；列宽算法和 4_tree_model.js 的 table3 一样
+// 表的位置：镜 23 开头从第四段停下的位置（NARROW3）滑到左边；列宽算法和 4_tree_model.js 的 table3 一样
 function geom4(t) {
-  const k = ease.inOutCubic(ramp(t, B4.s22, B4.s22 + 0.8));
+  const k = ease.inOutCubic(ramp(t, B4.s23, B4.s23 + 0.8));
   const g = {};
   for (const key of ["x0", "x1", "y0", "head", "y1"]) g[key] = lerp(NARROW3[key], LEFT4[key], k);
   const gap = 18 * (g.x1 - g.x0) / (WIDE3.x1 - WIDE3.x0);
@@ -122,10 +122,10 @@ function shuffled4(c, t) {
   return ease.inOutCubic(ramp(t, cy.swap, cy.swap + cy.sw)) - ease.inOutCubic(ramp(t, cy.back, cy.back + cy.sw));
 }
 
-// 考题表此刻让位了多少：镜 24 让给年份图，镜 25 回来，镜 26 退场
+// 考题表此刻让位了多少：镜 25 让给年份图，镜 26 回来，镜 27 退场
 function tableAway4(t) {
-  const chart = ease.inOutCubic(ramp(t, B4.launch - 0.35, B4.launch)) * (1 - ease.inOutCubic(ramp(t, B4.s25 + 0.25, B4.s25 + 0.65)));
-  const end = ease.inOutCubic(ramp(t, B4.s26, B4.s26 + 0.45));
+  const chart = ease.inOutCubic(ramp(t, B4.launch - 0.35, B4.launch)) * (1 - ease.inOutCubic(ramp(t, B4.s26 + 0.25, B4.s26 + 0.65)));
+  const end = ease.inOutCubic(ramp(t, B4.s27, B4.s27 + 0.45));
   return Math.max(chart, end);
 }
 
@@ -150,12 +150,12 @@ function drawTable4(ctx, t) {
     }
     const nameColor = isAnswer || q > 0.5 ? COLOR.bgTop : COLOR.ink;
     riseSegs(ctx, [disp(GROUPS3[gi], 22, nameColor)], (c.l + c.r) / 2, y0 + g.head / 2 + 8,
-      ramp(t, B4.s22 + 0.5 + gi * 0.03, B4.s22 + 0.9 + gi * 0.03), 0, "center");
+      ramp(t, B4.s23 + 0.5 + gi * 0.03, B4.s23 + 0.9 + gi * 0.03), 0, "center");
   });
 
   // 格子里的小条：这款游戏这一列在 9623 款里排第几（越长越大）。打乱时这一列的小条换到别的行去
   g.cols.forEach((c, gi) => {
-    const grow = ease.outQuint(ramp(t, B4.s22 + 0.6 + gi * 0.05, B4.s22 + 1.05 + gi * 0.05));
+    const grow = ease.outQuint(ramp(t, B4.s23 + 0.6 + gi * 0.05, B4.s23 + 1.05 + gi * 0.05));
     if (grow <= 0) return;
     const q = gi < 8 ? shuffled4(gi, t) : 0;
     const cw = c.r - c.l;
@@ -191,7 +191,7 @@ function drawTable4(ctx, t) {
   // 列线：第四段收起了，滑到左边时重新长出来
   g.cols.forEach((c, gi) => {
     if (gi === 0 || gi === ANSWER3) return;
-    const p = ease.outQuint(ramp(t, B4.s22 + 0.4 + gi * 0.03, B4.s22 + 0.9 + gi * 0.03));
+    const p = ease.outQuint(ramp(t, B4.s23 + 0.4 + gi * 0.03, B4.s23 + 0.9 + gi * 0.03));
     growLine(ctx, [[c.l, y0], [c.l, y1]], p, { color: COLOR.line, width: 1.5, cap: "butt" });
   });
   // 外框：特征一个框，答案列一个框，和第四段一样
@@ -206,9 +206,9 @@ function drawTable4(ctx, t) {
   ctx.restore();
 }
 
-// 第四段最后的“852 款”：镜 22 开头升出去
+// 第四段最后的“852 款”：镜 23 开头升出去
 function drawOffExit4(ctx, t) {
-  const exit = ramp(t, B4.s22, B4.s22 + 0.3);
+  const exit = ramp(t, B4.s23, B4.s23 + 0.3);
   if (exit >= 1) return;
   const segs = [num(String(DATA.off3), BIG, COLOR.acc), disp(" 款", 40, COLOR.acc)];
   riseSegs(ctx, segs, NARROW3.x1 + 50, (NARROW3.y0 + NARROW3.y1) / 2 + 40, 1, exit);
@@ -232,9 +232,9 @@ function hitSegs4(v, color, size = NUM_SIZE4) {
   return [num((v * 100).toFixed(1), size, color), num("%", size * 0.62, color)];
 }
 
-// 镜 26 两栏图展开到哪了
+// 镜 27 两栏图展开到哪了
 function morph4(t) {
-  return ease.inOutCubic(ramp(t, B4.s26 + 0.15, B4.s26 + 0.85));
+  return ease.inOutCubic(ramp(t, B4.s27 + 0.15, B4.s27 + 0.85));
 }
 
 // 一行：名字、误差、估对比例。errX / hitX 是数字的中心
@@ -251,13 +251,13 @@ function drawRow4(ctx, name, nameColor, err, hit, numColor, y, x, enter = 1, exi
   riseSegs(ctx, h, x.hit, y, enter, exit, "center");
 }
 
-// 第 i 组的那一行此刻是什么颜色：刚落下时朱红，下一组落下后变黑；镜 26 念到前三组时重新变朱红
+// 第 i 组的那一行此刻是什么颜色：刚落下时朱红，下一组落下后变黑；镜 27 念到前三组时重新变朱红
 function rowColor4(i, t) {
-  if (t >= B4.s26) {
+  if (t >= B4.s27) {
     const hiAt = [B4.age, B4.buy, B4.price16][i];
     return hiAt !== undefined && t >= hiAt ? COLOR.acc : COLOR.ink;
   }
-  const next = i < 7 ? CYC4[i + 1].drop : B4.s26;
+  const next = i < 7 ? CYC4[i + 1].drop : B4.s27;
   return mix4(COLOR.acc, COLOR.ink, ramp(t, next, next + 0.4));
 }
 
@@ -285,7 +285,7 @@ function drawScores4(ctx, t) {
   ctx.restore();
 
   // 两栏图的竖线：实线是不打乱，虚线是固定 k
-  const lines = ease.outQuint(ramp(t, B4.s26 + 0.6, B4.s26 + 1.0));
+  const lines = ease.outQuint(ramp(t, B4.s27 + 0.6, B4.s27 + 1.0));
   const fixed = ease.outQuint(ramp(t, B4.up + 0.7, B4.up + 1.1));
   for (const x of [CH4.errB, CH4.hitB]) growLine(ctx, [[x, CH4.lineTop], [x, CH4.lineBot]], lines, { color: COLOR.ink, width: 2.5, cap: "butt" });
   for (const x of [CH4.errF, CH4.hitF]) growLine(ctx, [[x, CH4.lineTop], [x, CH4.lineBot]], fixed, { color: COLOR.dim, width: 2.5, cap: "butt", dash: [10, 8] });
@@ -317,7 +317,7 @@ function drawScores4(ctx, t) {
     ctx.restore();
   }
 
-  // 8 组：在顶行滚出成绩，落进自己那一行；镜 26 展开成线段
+  // 8 组：在顶行滚出成绩，落进自己那一行；镜 27 展开成线段
   const grow = (i) => ease.outQuint(ramp(t, B4.up + i * 0.06, B4.up + 0.6 + i * 0.06));
   for (let i = 0; i < 8; i++) {
     const g = group4(i);
@@ -332,7 +332,7 @@ function drawScores4(ctx, t) {
     const y = lerp(tableY, CH4.row0 + i * CH4.step, m);
     const color = t < cy.drop ? COLOR.acc : rowColor4(i, t);
 
-    // 镜 26：线段从不打乱的竖线长到打乱后的值，数字骑在线头上
+    // 镜 27：线段从不打乱的竖线长到打乱后的值，数字骑在线头上
     const p = grow(i);
     const eEnd = errX4(lerp(I.baseline.rmse, g.rmse, p));
     const hEnd = hitX4(lerp(I.baseline.hit, g.hit, p));
@@ -358,7 +358,7 @@ function drawScores4(ctx, t) {
   }
 }
 
-// ---------- 镜 24：按上架年份的 k 中位数 ----------
+// ---------- 镜 25：按上架年份的 k 中位数 ----------
 
 function yearX4(year) {
   const first = DATA.k_by_year[0][0];
@@ -372,7 +372,7 @@ function kY4(k) {
 function drawYears4(ctx, t) {
   const enter = B4.launch + 0.05;
   if (t < enter) return;
-  const exit = ease.inCubic(ramp(t, B4.s25, B4.s25 + 0.25));
+  const exit = ease.inCubic(ramp(t, B4.s26, B4.s26 + 0.25));
   if (exit >= 1) return;
   ctx.save();
   ctx.globalAlpha = 1 - exit;
@@ -411,8 +411,8 @@ function drawYears4(ctx, t) {
   // 念到“越老”：头尾两年的 k 弹出来
   const [y0, k0] = years[0];
   const [y1, k1] = years[years.length - 1];
-  pill(ctx, [num(String(Math.round(k0)), 40, COLOR.acc)], yearX4(y0) + step / 2, kY4(k0) - 30, B4.older, B4.s25);
-  pill(ctx, [num(String(Math.round(k1)), 40, COLOR.ink)], yearX4(y1) + step / 2, kY4(k1) - 30, B4.older + 0.15, B4.s25);
+  pill(ctx, [num(String(Math.round(k0)), 40, COLOR.acc)], yearX4(y0) + step / 2, kY4(k0) - 30, B4.older, B4.s26);
+  pill(ctx, [num(String(Math.round(k1)), 40, COLOR.ink)], yearX4(y1) + step / 2, kY4(k1) - 30, B4.older + 0.15, B4.s26);
   ctx.restore();
 }
 
@@ -433,4 +433,4 @@ function drawPart4(ctx, chart, t) {
   ctx.restore();
 }
 
-PARTS.push({ first: 22, last: 26, prepare: preparePart4, draw: drawPart4 });
+PARTS.push({ first: 23, last: 27, prepare: preparePart4, draw: drawPart4 });

@@ -15,7 +15,7 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from analysis.calibration import MIN_AGE_YEARS
-from analysis.evaluation import HIT_HIGH, HIT_LOW, N_FOLDS, load_train_samples, make_folds, score
+from analysis.evaluation import FOLD_SEED, HIT_HIGH, HIT_LOW, N_FOLDS, load_train_samples, make_folds, score
 from analysis.fusion import REVIEW_BIN_STARTS
 from analysis.model_inputs import build_inputs, choose_tags
 from analysis.signal_a import TREE_PARAMS
@@ -92,9 +92,9 @@ def method_results(conn, points):
     return hits, methods
 
 
-# 树模型的冻结文件：镜 18 画的那棵树就是它的第 1 棵
+# 树模型的冻结文件：镜 19 画的那棵树就是它的第 1 棵
 FROZEN_PATH = PROJECT_ROOT / "data" / "models" / "frozen.joblib"
-# 镜 18 的曲线：每加几棵树记一次估对比例
+# 镜 19 的曲线：每加几棵树记一次估对比例
 CURVE_STEP = 5
 
 
@@ -114,7 +114,7 @@ def first_tree():
 
 
 def staged_hit_rate(conn):
-    """镜 18 的曲线：五折交叉验证里，树一棵棵加上去，估对比例怎么涨。返回曲线和模型的输入列数（镜 19 要用）。
+    """镜 19 的曲线：五折交叉验证里，树一棵棵加上去，估对比例怎么涨。返回曲线和模型的输入列数（镜 20 要用）。
 
     和 analysis.signal_a 同样的样本、分折和参数，只是每加一棵树就记一次预测。
     0 棵树时每款都估成训练集的平均 ln k，也就是固定 k。
@@ -146,7 +146,7 @@ def off_by_three(conn):
 
 
 def source_counts(conn):
-    """镜 19：每个来源有多少进了这 9623 款的样本表（训练集、评测 10 条以上）。
+    """镜 20：每个来源有多少进了这 9623 款的样本表（训练集、评测 10 条以上）。
     只数用到的：评测计数、评测抽样只取截止日 2018-07-01 的；价格历史只数截止日之前的调价，特征只用这些。"""
     train = "(SELECT appid FROM cleaned_samples WHERE split = 'train' AND total_reviews >= 10)"
     count = lambda sql: conn.execute(sql).fetchone()[0]
@@ -160,14 +160,14 @@ def source_counts(conn):
     }
 
 
-# 镜 22–26 左边考题表的 9 列：组名和 4_tree_model.js 的 GROUPS3 同一个顺序，最后一列是答案
+# 镜 23–27 左边考题表的 9 列：组名和 4_tree_model.js 的 GROUPS3 同一个顺序，最后一列是答案
 TABLE_GROUPS = ["game_age", "tags", "total_reviews", "positive_rate", "steam_purchase",
                 "languages", "playtime", "price"]
 TABLE_ROWS = 20
 
 
 def importance(conn):
-    """镜 22–26：8 组特征打乱后的误差和估对比例（5 种分折平均），按误差从大到小排。
+    """镜 23–27：8 组特征打乱后的误差和估对比例（5 种分折平均），按误差从大到小排。
 
     和 figures/feature_importance.png 读的是同一张表、同样取平均。"""
     scores = load_importance(conn)
@@ -184,7 +184,7 @@ def importance(conn):
 
 
 def table_cells(conn):
-    """镜 22–26 考题表里画的 20 款真实游戏：每组取一列代表，值换成在 9623 款里的百分位（0–1），画成格子里的小条。
+    """镜 23–27 考题表里画的 20 款真实游戏：每组取一列代表，值换成在 9623 款里的百分位（0–1），画成格子里的小条。
 
     最后一列是答案（玩家数）。"""
     samples = load_train_samples(conn)
@@ -206,13 +206,13 @@ def table_cells(conn):
     return [[round(float(v), 3) for v in ranks[r]] for r in rows]
 
 
-# 镜 24：上架年份太少的几年（2004–2007 每年不到 10 款）不画
+# 镜 25：上架年份太少的几年（2004–2007 每年不到 10 款）不画
 MIN_YEAR = 2008
 CUTOFF_YEAR = 2018 + 181 / 365  # 截止日 2018-07-01 折成年份
 
 
 def k_by_year(conn):
-    """镜 24：按上架年份分组，每年 k 的中位数和款数。上架年份 = 截止日减去游戏年龄。"""
+    """镜 25：按上架年份分组，每年 k 的中位数和款数。上架年份 = 截止日减去游戏年龄。"""
     samples = load_train_samples(conn)
     years = np.floor(CUTOFF_YEAR - samples["game_age_years"].to_numpy()).astype(int)
     k = np.exp(samples["ln_k"].to_numpy())
@@ -223,14 +223,14 @@ def k_by_year(conn):
     return out
 
 
-# 镜 27 拿来画在线人数曲线的那款游戏：Stardew Valley，上架后一个月冲到最高，之后稳在七八千人
+# 镜 28 拿来画在线人数曲线的那款游戏：Stardew Valley，上架后一个月冲到最高，之后稳在七八千人
 EXAMPLE_APPID = 413150
-# 镜 29–32 的四条线，顺序就是出场顺序
+# 镜 30–33 的四条线，顺序就是出场顺序
 FUSION_LINES = ["signal_a", "signal_b", "simple_mean", "binned_weighted"]
 
 
 def fusion(conn):
-    """镜 27–33：信号 B 的例子和拟合、按评测数分档的四条线、两张总成绩。
+    """镜 28–34：信号 B 的例子和拟合、按评测数分档的四条线、两张总成绩。
 
     分档成绩用 viz/fusion_by_reviews.py 的同一段计算，和 figures/fusion_by_reviews_with_b.png 一致。"""
     samples = load_train_samples(conn)
@@ -296,12 +296,12 @@ def fusion(conn):
     }
 
 
-# 镜 36 的单款查询：Vampire Survivors，2026-11-16 查过一次，样本表里有它的 query 行
+# 镜 37 的单款查询：Vampire Survivors，2026-11-16 查过一次，样本表里有它的 query 行
 QUERY_SAMPLE = "query:1794680:2026-11-16"
 
 
 def calibration(conn):
-    """镜 34–36：近年 116 款的成绩、k 随年龄的变化、留一法的“真值 ÷ 估计”、区间倍数、单款查询。
+    """镜 35–37：近年 116 款的成绩、k 随年龄的变化、留一法的“真值 ÷ 估计”、区间倍数、单款查询。
 
     成绩读 result_cv_scores（experiment = calibration）；年龄分档用 viz/calibration_age.py 的同一段取数；
     查询用 query 的 estimate 和冻结文件，样本行是当时现场采的，这里不联网。"""
@@ -349,7 +349,7 @@ def calibration(conn):
 
 
 def overview(conn, fus, cal):
-    """镜 38–40 的总览：三块、共 13 列，每列一种做法的误差和估对比例，每块最后一列是最终融合。
+    """镜 39–41 的总览：三块、共 13 列，每列一种做法的误差和估对比例，每块最后一列是最终融合。
 
     全部游戏、近年 116 款读 result_cv_scores；有信号 B 的 3722 款成绩表里只存了 A、B，
     两种融合用 fusion() 按预测现算的那一份（和 viz/fusion_comparison.py 一样）。"""
@@ -385,7 +385,7 @@ def overview(conn, fus, cal):
 
 
 def code_shots(conn):
-    """镜 7–14、21、23 这几个代码镜右边画的真实数字：采集日志、原始表行数、
+    """镜 7–14、22、24 这几个代码镜右边画的真实数字：采集日志、原始表行数、
     Stardew Valley 的一行在线人数和一段价格变动点、它的标签展开成 0/1、k 和 ln k 的分布、五折人数、打乱的例子。"""
     count = lambda sql: conn.execute(sql).fetchone()[0]
 
@@ -415,7 +415,7 @@ def code_shots(conn):
     price_points = [[changed[:10], price] for changed, price in first_year]
     price_end = rows[len(first_year)][0][:10]
 
-    # 镜 13、14、21、23 用训练样本
+    # 镜 13、14、22、24 用训练样本
     samples = load_train_samples(conn)
     tag_list = choose_tags(samples["tags"])
     inputs = build_inputs(samples, tag_list)
@@ -430,9 +430,16 @@ def code_shots(conn):
 
     folds = make_folds(len(samples))
     price_cols = ["price_at_cutoff_usd", "avg_price_usd", "frac_time_cut25", "frac_time_cut50", "frac_time_cut75"]
-    # 镜 23：第 0 折考题里的前 6 款，价格组 5 列的真实值；打乱顺序用固定种子取一次
+    # 镜 24：第 0 折考题里的前 6 款，价格组 5 列的真实值；打乱顺序用固定种子取一次
     test = inputs[folds == 0].head(6)
     order = np.random.default_rng(0).permutation(len(test))
+    # 镜 21：样本表前 20 款的折号，和它们在打乱后的名次里谁先谁后（画面按这个先后发号）。
+    # 名次按 make_folds 的写法重算一遍，核对折号就是名次对 5 取余
+    shuffled = np.random.default_rng(FOLD_SEED).permutation(len(samples))
+    rank = np.empty(len(samples), dtype=int)
+    rank[shuffled] = np.arange(len(samples))
+    assert (folds == rank % N_FOLDS).all(), "折号不是名次对 5 取余"
+    head = 20
     return {
         "crawl_total": sum(status.values()),
         # 镜 7 四条入流的粗细：商店、评测（计数 + 抽样）、价格（找编号 + 取历史）、在线人数
@@ -451,7 +458,9 @@ def code_shots(conn):
                    "median": float(np.median(k)), "mean": float(k.mean())},
         "lnk_hist": {"counts": [int(x) for x in ln_counts], "start": 0.5, "step": 0.25, "mean": float(ln_k.mean())},
         "fold_sizes": [int((folds == f).sum()) for f in range(N_FOLDS)],
-        # 镜 37 终端里敲的命令和第一行：查询的 appid、截止日（样本编号里带着）
+        "fold_demo": {"folds": [int(x) for x in folds[:head]],
+                      "order": [int(x) for x in np.argsort(rank[:head])]},
+        # 镜 38 终端里敲的命令和第一行：查询的 appid、截止日（样本编号里带着）
         "query_appid": QUERY_SAMPLE.split(":")[1],
         "query_cutoff": QUERY_SAMPLE.split(":")[2],
         "shuffle": {"columns": price_cols, "values": test[price_cols].round(2).to_numpy().tolist(),
@@ -507,21 +516,21 @@ def main():
         "tree": first_tree(),
         "curve": curve,
         "features": n_features,
-        # 镜 20：最好的树模型仍估错 3 倍以上的游戏（估计 ÷ 真值大于 3 或小于 1/3）
+        # 镜 21：最好的树模型仍估错 3 倍以上的游戏（估计 ÷ 真值大于 3 或小于 1/3）
         "off3": n_off3,
         "sources": sources,
-        # 镜 22–26
+        # 镜 23–27
         "importance": imp,
         "table_groups": TABLE_GROUPS,
         "cells": cells,
         "k_by_year": ages,
-        # 镜 27–33
+        # 镜 28–34
         "fusion": fus,
-        # 镜 34–36
+        # 镜 35–37
         "calibration": cal,
-        # 镜 38–40
+        # 镜 39–41
         "overview": over,
-        # 代码镜：镜 7–14、21、23
+        # 代码镜：镜 7–14、22、24
         "code": code,
     }
     with open(output_path, "w", encoding="utf-8") as f:

@@ -14,6 +14,11 @@ let DATA = null;   // export_data.py 导出的真实数字
 
 // 每一段的画法，各段文件把自己登记进来：{first, last, prepare(data), draw(ctx, chartCtx, t)}
 const PARTS = [];
+// 叠在原镜头上的代码面板（scenes/code_overlays.js）：画在各段之上，不跟镜头缩放。
+// 插入镜衔接用的冻结帧不画它们，所以叠加面板要在相邻插入镜冻结的那一刻之前退完
+const OVERLAYS = [];
+// 画面里要贴的真实图片：路径 → 图片。各段文件在加载时登记路径（值先填 null），setup 里统一读进来
+const IMAGES = {};
 
 async function setup(story, data, fontBase) {
   STORY = story;
@@ -33,6 +38,12 @@ async function setup(story, data, fontBase) {
   chartCanvas.height = H;
   chartCtx = chartCanvas.getContext("2d");
   background = makeBackground();
+  for (const path of Object.keys(IMAGES)) {
+    const img = new Image();
+    img.src = `${fontBase.replace(/fonts$/, "")}${path}`;
+    await img.decode();
+    IMAGES[path] = img;
+  }
   for (const part of PARTS) part.prepare(DATA);
 }
 
@@ -86,6 +97,7 @@ function renderFrame(t) {
     if (!partOwns(part, now.n)) continue;
     part.draw(ctx, chartCtx, t);
   }
+  for (const overlay of OVERLAYS) overlay(ctx, t);
   drawSubtitle(ctx, t);
 }
 

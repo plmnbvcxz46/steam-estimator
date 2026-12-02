@@ -1,19 +1,29 @@
-// 插在各段中间的四个代码镜（镜 21、23、28、37）
-// 镜 21 五折交叉验证（scikit-learn）、镜 23 打乱一组特征（numpy）、镜 28 拟合直线（numpy）、镜 37 单款查询（joblib、命令行）。
+// 插在各段中间的五个代码镜（镜 18、22、24、29、38）
+// 镜 18 结果图怎么画（matplotlib）、镜 22 五折交叉验证（scikit-learn）、镜 24 打乱一组特征（numpy）、镜 29 拟合直线（numpy）、镜 38 单款查询（joblib、命令行）。
 // 每镜开头把前一镜最后一帧缩小淡出，结尾把下一镜第一帧淡回来，下一镜照原样接着画，前后的镜不用重录。
 // 左边代码面板（engine/code_panel.js），右边演示这几行在做什么。数字从 data.json 读。变量都带 C 结尾。
 
 let BC = null;
 let layerC = null;
-let FIT_C = null;  // 镜 28 散点的坐标范围
+let FIT_C = null;  // 镜 29 散点的坐标范围
 
 const RXC = 1150;
 const RRC = 1850;
 const PANEL_C = { x: 70, y: 150, w: 1010 };
-const INSERTS_C = [21, 23, 28, 37];
+const INSERTS_C = [18, 22, 24, 29, 38];
 
 const CODE_C = {
-  21: { file: "analysis/evaluation.py · analysis/signal_a.py", lines: [
+  18: { file: "viz/method_comparison.py", lines: [
+    "fig = plt.figure(figsize=(9, 7.5))",
+    "grid = fig.add_gridspec(2, 2, height_ratios=[1.6, 1])",
+    "draw_distribution(fig.add_subplot(grid[0, :]), ratios, variants, n_bins)",
+    "…",
+    "bars = ax.bar(names, values, color=colors, width=0.6)",
+    "ax.bar_label(bars, [label_format(v) for v in values], padding=3, color=INK, fontsize=10)",
+    "…",
+    "fig.savefig(output_path, dpi=150)",
+  ] },
+  22: { file: "analysis/evaluation.py · analysis/signal_a.py", lines: [
     "rng = np.random.default_rng(seed)",
     "shuffled = rng.permutation(n_samples)",
     "…",
@@ -23,14 +33,14 @@ const CODE_C = {
     "    model.fit(inputs[~is_test], ln_k[~is_test])",
     "    predicted[is_test] = model.predict(inputs[is_test])",
   ] },
-  23: { file: "analysis/feature_importance.py", lines: [
+  24: { file: "analysis/feature_importance.py", lines: [
     "def shuffle_group(test_inputs, columns, rng):",
     "    shuffled = test_inputs.copy()",
     "    order = rng.permutation(len(test_inputs))",
     "    shuffled[columns] = test_inputs[columns].to_numpy()[order]",
     "    return shuffled",
   ] },
-  28: { file: "analysis/signal_b.py", lines: [
+  29: { file: "analysis/signal_b.py", lines: [
     "def fit_line(x, y):",
     "    b, a = np.polyfit(x, y, 1)",
     "    return a, b",
@@ -39,7 +49,7 @@ const CODE_C = {
     "guessed_ln_h = a + b * ln_t[is_test]",
     "ln_players = np.log(total_hours[is_test]) - guessed_ln_h",
   ] },
-  37: { file: "query/__main__.py", lines: [
+  38: { file: "query/__main__.py", lines: [
     'ln_tree = frozen["tree"].predict(build_inputs(sample, frozen["tag_list"]))[0]',
     "…",
     "signal_a = alpha * ln_tree + beta * ln_age + gamma",
@@ -70,22 +80,28 @@ function buildBeatsC() {
     b["end" + n] = s.start + s.secs;
     b["speakEnd" + n] = s.times[s.times.length - 1];
   }
-  // 镜 21
-  b.seedC = word(21, "固定随机种子");
-  b.gbdtC = word(21, "梯度提升树");
-  b.boolC = word(21, "布尔索引");
-  // 镜 23
-  b.permC = word(23, "随机置换");
-  b.stripC = word(23, "剥离行索引");
-  b.alignC = word(23, "自动对齐");
-  // 镜 28
-  b.lsqC = word(28, "最小二乘");
-  b.subC = word(28, "对数相减");
-  // 镜 37
-  b.frozenC = word(37, "冻结保存");
-  b.cliC = word(37, "命令行");
-  b.readC = word(37, "直接读取");
-  b.weightC = word(37, "分档权重");
+  // 镜 18
+  b.mplC = word(18, "matplotlib");
+  b.gridC = word(18, "划分");
+  b.barsC = word(18, "柱子");
+  b.labelC = word(18, "标注");
+  b.saveC = word(18, "存为");
+  // 镜 22
+  b.seedC = word(22, "固定随机种子");
+  b.gbdtC = word(22, "梯度提升树");
+  b.boolC = word(22, "布尔索引");
+  // 镜 24
+  b.permC = word(24, "随机置换");
+  b.stripC = word(24, "剥离行索引");
+  b.alignC = word(24, "自动对齐");
+  // 镜 29
+  b.lsqC = word(29, "最小二乘");
+  b.subC = word(29, "对数相减");
+  // 镜 38
+  b.frozenC = word(38, "冻结保存");
+  b.cliC = word(38, "命令行");
+  b.readC = word(38, "直接读取");
+  b.weightC = word(38, "分档权重");
   return b;
 }
 
@@ -97,22 +113,124 @@ function fadeC(t, n) {
   const w = windowC(n);
   return 1 - ease.inCubic(ramp(t, w.exit, w.exit + 0.35));
 }
-// 镜 37 的代码最长 80 个字符，放左半边字太小，改成横跨整个画面上方，终端放到下面
+// 镜 38 的代码最长 80 个字符，放左半边字太小，改成横跨整个画面上方，终端放到下面
 const PANEL_WIDE_C = { x: 70, y: 110, w: 1780 };
+// 镜 18 的代码有一行 88 个字符，面板放宽一点；右边留给图，面板上下居中对着图
+const PANEL_PLOT_C = { x: 70, y: 300, w: 1080 };
 function panelC(ctx, n, t, marks) {
   const w = windowC(n);
-  const place = n === 37 ? PANEL_WIDE_C : PANEL_C;
+  const place = n === 38 ? PANEL_WIDE_C : n === 18 ? PANEL_PLOT_C : PANEL_C;
   drawCodePanel(ctx, { ...place, ...CODE_C[n], enter: w.enter, exit: w.exit, marks }, t);
 }
 function tagC(ctx, text, x, y, t, at, color = COLOR.dim, size = 22, align = "left") {
   riseSegs(ctx, [cjk(text, size, color, 500)], x, y, ramp(t, at, at + 0.35), 0, align);
 }
 
-// ---------- 镜 21：五折交叉验证 ----------
+// ---------- 镜 18：结果图是 matplotlib 画的 ----------
+
+// 仓库里 viz/method_comparison.py 存下的真图（1350 × 1125 像素）。按代码的顺序一块块露出来：
+// 画布 → 划分子图（三块细框）→ 上面的分布曲线 → 下面两张图的柱子 → 柱顶数值 → 存成文件
+const FIGURE_C = "figures/method_comparison.png";
+IMAGES[FIGURE_C] = null;
+const FIG_C = { x: 1200, y: 200, w: 650 };  // 图在画面上的位置和宽度，高度按原图比例
+// 原图里的几块（原图像素）：上面一张图连总标题、下面左右两张
+const FIG_TOP_C = { x: 0, y: 0, w: 1350, h: 695 };
+const FIG_BOTTOM_C = [{ x: 0, y: 700, w: 675, h: 425 }, { x: 675, y: 700, w: 675, h: 425 }];
+const FIG_BASE_C = 1068;  // 下面两张图柱子的底线（原图像素）
+// 柱顶的 6 个数值（原图像素的框），念到“标注”之前先用白底盖住
+const FIG_LABELS_C = [[148, 876, 76, 30], [353, 816, 76, 30], [556, 755, 76, 30], [802, 755, 64, 30], [1007, 810, 64, 30], [1209, 844, 64, 30]];
+
+function drawPlotC(ctx, t) {
+  panelC(ctx, 18, t, [
+    { at: BC.mplC, lines: [0] },
+    { at: BC.gridC, lines: [1, 2] },
+    { at: BC.barsC, lines: [4] },
+    { at: BC.labelC, lines: [5] },
+    { at: BC.saveC, lines: [7] },
+  ]);
+  const img = IMAGES[FIGURE_C];
+  const k = FIG_C.w / img.width;
+  const h = img.height * k;
+  const fade = fadeC(t, 18);
+  if (fade <= 0) return;
+  ctx.save();
+  ctx.globalAlpha *= fade;
+  // 保存时整张图顶一下
+  const s = 1 + 0.025 * kick(t, BC.saveC + 0.1);
+  ctx.translate(FIG_C.x + FIG_C.w / 2, FIG_C.y + h / 2);
+  ctx.scale(s, s);
+  ctx.translate(-FIG_C.w / 2, -h / 2);
+
+  // 画布：白底从上往下展开，边框一笔画出
+  const canvasIn = ease.outQuint(ramp(t, BC.mplC, BC.mplC + 0.5));
+  if (canvasIn <= 0) { ctx.restore(); return; }
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, FIG_C.w, h * canvasIn);
+  growLine(ctx, [[0, 0], [FIG_C.w, 0], [FIG_C.w, h], [0, h], [0, 0]], canvasIn, { color: COLOR.line, width: 2, cap: "butt" });
+
+  // 原图的一块，只露出 [x, x + w * px] × [y + h * (1 - py), y + h] 这部分（px 从左往右，py 从下往上）
+  const piece = (r, px, py) => {
+    if (px <= 0 || py <= 0) return;
+    const sw = r.w * px;
+    const sh = r.h * py;
+    const sy = r.y + r.h - sh;
+    ctx.drawImage(img, r.x, sy, sw, sh, r.x * k, sy * k, sw * k, sh * k);
+  };
+  // 划分子图：三块的位置先用细虚框标出来
+  const boxes = ease.outQuint(ramp(t, BC.gridC, BC.gridC + 0.4)) * (1 - ramp(t, BC.saveC, BC.saveC + 0.3));
+  if (boxes > 0) {
+    for (const r of [FIG_TOP_C, ...FIG_BOTTOM_C]) {
+      const x0 = r.x * k + 6, y0 = r.y * k + 6, x1 = (r.x + r.w) * k - 6, y1 = (r.y + r.h) * k - 6;
+      growLine(ctx, [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]], boxes, { color: COLOR.acc, width: 1.5, cap: "butt", dash: [6, 5], alpha: 0.7 });
+    }
+  }
+  // 上面的分布曲线：从左往右刷出来
+  piece(FIG_TOP_C, ease.inOutCubic(ramp(t, BC.gridC + 0.3, BC.gridC + 1.3)), 1);
+  // 下面两张：柱子从底往上长（连同坐标轴一起露出来），柱顶的数值先盖着
+  const grow = ease.outQuint(ramp(t, BC.barsC, BC.barsC + 0.8));
+  for (const r of FIG_BOTTOM_C) {
+    // 先露出底线以下的刻度字，再往上长到整块
+    const below = (r.y + r.h - FIG_BASE_C) / r.h;
+    piece(r, 1, grow > 0 ? below + (1 - below) * grow : 0);
+  }
+  if (grow > 0) {
+    FIG_LABELS_C.forEach(([x, y, w, lh], i) => {
+      const at = BC.labelC + i * 0.06;
+      const open = ramp(t, at, at + 0.2);
+      if (open >= 1) return;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(x * k, y * k, w * k, lh * k * (1 - open));
+    });
+  }
+  ctx.restore();
+
+  // 存为图片：图下面弹出文件名
+  const chip = ramp(t, BC.saveC + 0.15, BC.saveC + 0.45);
+  if (chip > 0) {
+    ctx.save();
+    ctx.globalAlpha *= fade;
+    const cy = FIG_C.y + h + 52;
+    const sc = 0.7 + 0.3 * spring(t - BC.saveC - 0.15, 3, 0.55);
+    ctx.translate(FIG_C.x + FIG_C.w / 2, cy);
+    ctx.scale(sc, sc);
+    const seg = [mono(FIGURE_C, 22, COLOR.acc)];
+    const w = measureSegs(ctx, seg) + 40;
+    ctx.fillStyle = COLOR.accFill;
+    ctx.strokeStyle = COLOR.acc;
+    ctx.lineWidth = 2;
+    roundRect(ctx, -w / 2, -26, w, 52, 10);
+    ctx.fill();
+    ctx.stroke();
+    drawSegs(ctx, seg, -w / 2 + 20, 8);
+    ctx.restore();
+  }
+}
+
+// ---------- 镜 22：五折交叉验证 ----------
 
 function drawFoldsC(ctx, t) {
-  panelC(ctx, 21, t, [{ at: BC.seedC, lines: [0, 1] }, { at: BC.gbdtC, lines: [3, 5] }, { at: BC.boolC, lines: [4, 6, 7] }]);
-  const { enter } = windowC(21);
+  panelC(ctx, 22, t, [{ at: BC.seedC, lines: [0, 1] }, { at: BC.gbdtC, lines: [3, 5] }, { at: BC.boolC, lines: [4, 6, 7] }]);
+  const { enter } = windowC(22);
   const sizes = DATA.code.fold_sizes;
   const total = sizes.reduce((a, b) => a + b, 0);
   const gap = 6;
@@ -130,7 +248,7 @@ function drawFoldsC(ctx, t) {
   });
   // 念到“梯度提升树”起，5 折轮流当考题，到旁白念完正好轮完
   const loop0 = BC.gbdtC;
-  const loop1 = BC.speakEnd21;
+  const loop1 = BC.speakEnd22;
   const per = (loop1 - loop0) / 5;
   const current = t < loop0 ? -1 : Math.min(4, Math.floor((t - loop0) / per));
   const y = 470;
@@ -178,11 +296,11 @@ function drawFoldsC(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 23：打乱一组特征 ----------
+// ---------- 镜 24：打乱一组特征 ----------
 
 function drawShuffleC(ctx, t) {
-  panelC(ctx, 23, t, [{ at: BC.permC, lines: [2] }, { at: BC.stripC, lines: [3] }]);
-  const { enter } = windowC(23);
+  panelC(ctx, 24, t, [{ at: BC.permC, lines: [2] }, { at: BC.stripC, lines: [3] }]);
+  const { enter } = windowC(24);
   const sh = DATA.code.shuffle;
   const heads = ["原价", "均价", "折25", "折50", "折75"];
   const rowH = 58;
@@ -223,11 +341,11 @@ function drawShuffleC(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 28：最小二乘拟合直线 ----------
+// ---------- 镜 29：最小二乘拟合直线 ----------
 
 function drawFitC(ctx, t) {
-  panelC(ctx, 28, t, [{ at: BC.lsqC, lines: [0, 1, 2, 4] }, { at: BC.subC, lines: [5, 6] }]);
-  const { enter } = windowC(28);
+  panelC(ctx, 29, t, [{ at: BC.lsqC, lines: [0, 1, 2, 4] }, { at: BC.subC, lines: [5, 6] }]);
+  const { enter } = windowC(29);
   const fit = DATA.fusion.fit;
   const bx0 = RXC + 40;
   const bx1 = RRC - 20;
@@ -263,10 +381,10 @@ function drawFitC(ctx, t) {
   ctx.restore();
 }
 
-// ---------- 镜 37：单款查询 ----------
+// ---------- 镜 38：单款查询 ----------
 
 function drawQueryC(ctx, t) {
-  panelC(ctx, 37, t, [{ at: BC.frozenC, lines: [0, 2] }, { at: BC.weightC, lines: [4, 5, 6, 7] }]);
+  panelC(ctx, 38, t, [{ at: BC.frozenC, lines: [0, 2] }, { at: BC.weightC, lines: [4, 5, 6, 7] }]);
   const q = DATA.calibration.query;
   const code = DATA.code;
   ctx.save();
@@ -328,10 +446,11 @@ function drawPartC(ctx, chart, t) {
   const end = BC["end" + n];
   // 前一镜最后一帧缩小淡出
   drawBridgeOut(ctx, layerC, s - 1 / 120, t, s);
-  if (n === 21) drawFoldsC(ctx, t);
-  if (n === 23) drawShuffleC(ctx, t);
-  if (n === 28) drawFitC(ctx, t);
-  if (n === 37) drawQueryC(ctx, t);
+  if (n === 18) drawPlotC(ctx, t);
+  if (n === 22) drawFoldsC(ctx, t);
+  if (n === 24) drawShuffleC(ctx, t);
+  if (n === 29) drawFitC(ctx, t);
+  if (n === 38) drawQueryC(ctx, t);
   // 下一镜第一帧淡回来：和这一镜内容的退场交叉着来，中间不留空白
   drawBridgeIn(ctx, layerC, end, t, windowC(n).exit, end);
 }
